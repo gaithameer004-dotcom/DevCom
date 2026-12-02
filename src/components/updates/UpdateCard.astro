@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { UPDATE_TYPE_LABELS } from '../../lib/projects';
+import { getReadingTime } from '../../lib/readingTime';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  post: CollectionEntry<'updates'>;
+  memberNames: Map<string, string>;
+  projectTitles: Map<string, string>;
+}
+
+const { post, memberNames, projectTitles } = Astro.props;
+const { data, id, body = '' } = post;
+const formattedDate = data.publishedAt.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+const readingTime = getReadingTime(body);
+const authorNames = data.authors.map((a) => memberNames.get(a.id) ?? a.id).join(', ');
+const relatedProjectTitle = data.relatedProject
+  ? projectTitles.get(data.relatedProject.id)
+  : undefined;
+---
+
+<article
+  data-update-card
+  data-type={data.type}
+  class="surface-card surface-card-interactive group overflow-hidden rounded-2xl"
+>
+  <div class="grid md:grid-cols-[260px_1fr]">
+    {
+      data.coverImage && (
+        <a
+          href={withBase(`/updates/${id}/`)}
+          class="block overflow-hidden border-b border-[var(--border)] md:border-r md:border-b-0"
+        >
+          <Image
+            src={data.coverImage}
+            alt={data.coverAlt ?? data.title}
+            width={640}
+            height={360}
+            class="aspect-video h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          />
+        </a>
+      )
+    }
+
+    <div class="flex flex-col justify-between gap-3 p-5 sm:p-6">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+          <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+            {UPDATE_TYPE_LABELS[data.type]}
+          </span>
+          <time datetime={data.publishedAt.toISOString()} class="tabular-nums">
+            {formattedDate}
+          </time>
+          <span>·</span>
+          <span>{readingTime}</span>
+          {
+            data.relatedProject && relatedProjectTitle && (
+              <>
+                <span>·</span>
+                <a
+                  href={withBase(`/projects/${data.relatedProject.id}/`)}
+                  class="text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  {relatedProjectTitle}
+                </a>
+              </>
+            )
+          }
+        </div>
+
+        <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+          <a
+            href={withBase(`/updates/${id}/`)}
+            class="hover:text-emerald-600 dark:hover:text-emerald-400"
+          >
+            {data.title}
+          </a>
+        </h2>
+
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">{data.description}</p>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+        <span>By {authorNames}</span>
+        <a
+          href={withBase(`/updates/${id}/`)}
+          class="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+        >
+          Read post →
+        </a>
+      </div>
+    </div>
+  </div>
+</article>

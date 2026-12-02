@@ -1,0 +1,228 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import { CATEGORY_LABELS, OWNERSHIP_META, sortProjects } from '../../lib/projects';
+
+const [allProjects, allMembers] = await Promise.all([
+  getCollection('projects'),
+  getCollection('members'),
+]);
+
+const sortedProjects = sortProjects(allProjects);
+const memberNames = new Map(allMembers.map((m) => [m.id, m.data.name]));
+
+const categoryOptions = [
+  { value: 'all', label: 'All Categories' },
+  { value: 'games', label: CATEGORY_LABELS.games },
+  { value: 'apps', label: CATEGORY_LABELS.apps },
+  { value: 'web-ai', label: CATEGORY_LABELS['web-ai'] },
+];
+
+const ownershipOptions = [
+  { value: 'all', label: 'All Ownership' },
+  { value: 'collective', label: OWNERSHIP_META.collective.label },
+  { value: 'member', label: OWNERSHIP_META.member.label },
+  { value: 'startup', label: OWNERSHIP_META.startup.label },
+];
+---
+
+<BaseLayout
+  title="Projects"
+  description="Browse apps, indie games, and web/AI platforms built by Forgeline Collective members and collaborators, with clear ownership credits."
+>
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+    <div class="max-w-2xl space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        Portfolio Archive
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+        Projects &amp; Releases
+      </h1>
+      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+        Filter by discipline or ownership. Solo apps, games, and startups remain 100% owned by
+        their creators; collective tags mark shared builds.
+      </p>
+    </div>
+
+    <div class="surface-card mt-8 space-y-4 rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
+          <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Category:
+          </span>
+          {
+            categoryOptions.map((opt) => (
+              <button
+                type="button"
+                data-filter-category={opt.value}
+                aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+                class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
+                  opt.value === 'all'
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by ownership">
+          <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Ownership:
+          </span>
+          {
+            ownershipOptions.map((opt) => (
+              <button
+                type="button"
+                data-filter-ownership={opt.value}
+                aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+                class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
+                  opt.value === 'all'
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+        <span id="projects-count" class="font-mono tabular-nums">
+          Showing {sortedProjects.length} of {sortedProjects.length} projects
+        </span>
+        <button
+          type="button"
+          id="reset-filters-btn"
+          class="hidden font-mono text-xs text-emerald-600 hover:underline dark:text-emerald-400"
+        >
+          Reset filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+    <div id="projects-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {sortedProjects.map((project) => <ProjectCard project={project} memberNames={memberNames} />)}
+    </div>
+
+    <div
+      id="projects-empty"
+      class="surface-card mt-6 hidden rounded-2xl p-10 text-center"
+    >
+      <p class="text-base font-medium text-[var(--text)]">
+        No projects match that category and ownership combination.
+      </p>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">
+        Try clearing one of the filters to see more work.
+      </p>
+      <button
+        type="button"
+        id="empty-reset-btn"
+        class="btn-press mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+      >
+        Show all projects
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+  const catButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-category]')
+  );
+  const ownButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-ownership]')
+  );
+  const countEl = document.getElementById('projects-count');
+  const emptyEl = document.getElementById('projects-empty');
+  const resetBtn = document.getElementById('reset-filters-btn');
+  const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+  const ACTIVE_CLASSES = [
+    'border-emerald-500/40',
+    'bg-emerald-500/15',
+    'text-emerald-700',
+    'dark:text-emerald-300',
+  ];
+  const INACTIVE_CLASSES = [
+    'border-[var(--border)]',
+    'bg-[var(--surface-muted)]',
+    'text-[var(--text-muted)]',
+  ];
+
+  const params = new URLSearchParams(window.location.search);
+  let activeCategory = params.get('category') || 'all';
+  let activeOwnership = params.get('ownership') || 'all';
+
+  function syncButtonStyles(buttons: HTMLButtonElement[], attr: 'filterCategory' | 'filterOwnership', current: string) {
+    buttons.forEach((btn) => {
+      const isMatch = btn.dataset[attr] === current;
+      btn.setAttribute('aria-pressed', String(isMatch));
+      btn.classList.remove(...ACTIVE_CLASSES, ...INACTIVE_CLASSES);
+      btn.classList.add(...(isMatch ? ACTIVE_CLASSES : INACTIVE_CLASSES));
+    });
+  }
+
+  function applyFilters(updateUrl = true) {
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const matchCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const matchOwnership = activeOwnership === 'all' || card.dataset.ownership === activeOwnership;
+      const show = matchCategory && matchOwnership;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visibleCount} of ${cards.length} projects`;
+    }
+    emptyEl?.classList.toggle('hidden', visibleCount > 0);
+    const hasFilter = activeCategory !== 'all' || activeOwnership !== 'all';
+    resetBtn?.classList.toggle('hidden', !hasFilter);
+
+    syncButtonStyles(catButtons, 'filterCategory', activeCategory);
+    syncButtonStyles(ownButtons, 'filterOwnership', activeOwnership);
+
+    if (updateUrl) {
+      const nextParams = new URLSearchParams();
+      if (activeCategory !== 'all') nextParams.set('category', activeCategory);
+      if (activeOwnership !== 'all') nextParams.set('ownership', activeOwnership);
+      const query = nextParams.toString();
+      const targetUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState(null, '', targetUrl);
+    }
+  }
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.filterCategory || 'all';
+      applyFilters();
+    });
+  });
+
+  ownButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeOwnership = btn.dataset.filterOwnership || 'all';
+      applyFilters();
+    });
+  });
+
+  const resetAll = () => {
+    activeCategory = 'all';
+    activeOwnership = 'all';
+    applyFilters();
+  };
+
+  resetBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
+
+  applyFilters(false);
+</script>

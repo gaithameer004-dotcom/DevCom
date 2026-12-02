@@ -1,0 +1,68 @@
+---
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
+---
+
+<div
+  class="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+  aria-label="Share this post"
+>
+  <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+    Share update
+  </span>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      data-copy-url={url}
+      class="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+    >
+      <span data-copy-label>Copy link</span>
+    </button>
+
+    <a
+      href={linkedinHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-press inline-flex items-center rounded-lg border border-[var(--border)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+    >
+      LinkedIn ↗
+    </a>
+
+    <a
+      href={xHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-press inline-flex items-center rounded-lg border border-[var(--border)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+    >
+      X / Twitter ↗
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-url]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetUrl = btn.dataset.copyUrl;
+      const label = btn.querySelector('[data-copy-label]');
+      if (!targetUrl || !label) return;
+      try {
+        await navigator.clipboard.writeText(targetUrl);
+        label.textContent = 'Copied!';
+        setTimeout(() => {
+          label.textContent = 'Copy link';
+        }, 1800);
+      } catch {
+        label.textContent = 'Copy failed';
+      }
+    });
+  });
+</script>

@@ -1,0 +1,195 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareBar from '../../components/updates/ShareBar.astro';
+import OwnershipBadge from '../../components/common/OwnershipBadge.astro';
+import { UPDATE_TYPE_LABELS } from '../../lib/projects';
+import { getReadingTime } from '../../lib/readingTime';
+import { toAbsoluteUrl, withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const updates = await getCollection('updates', ({ data }) => !data.draft);
+  const sorted = [...updates].sort(
+    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+  );
+
+  return sorted.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: idx > 0 ? sorted[idx - 1] : null,
+      olderPost: idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { data, body = '' } = post;
+const { Content } = await render(post);
+
+const [allMembers, allProjects] = await Promise.all([
+  getCollection('members'),
+  getCollection('projects'),
+]);
+
+const memberMap = new Map(allMembers.map((m) => [m.id, m]));
+const relatedProject = data.relatedProject
+  ? allProjects.find((p) => p.id === data.relatedProject?.id)
+  : undefined;
+
+const readingTime = getReadingTime(body);
+const formattedDate = data.publishedAt.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+const siteOrigin = Astro.site ?? new URL('https://forgeline-collective.github.io');
+const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteOrigin);
+const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  ogImage={ogImageSrc}
+  ogType="article"
+  publishedAt={data.publishedAt}
+>
+  <article class="mx-auto max-w-3xl px-4 pt-10 pb-14 sm:px-6">
+    <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-[var(--text-muted)]">
+      <a href={withBase('/updates/')} class="hover:text-[var(--text)]">← All Updates</a>
+    </nav>
+
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+        <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+          {UPDATE_TYPE_LABELS[data.type]}
+        </span>
+        <time datetime={data.publishedAt.toISOString()} class="tabular-nums">
+          {formattedDate}
+        </time>
+        <span>·</span>
+        <span>{readingTime}</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl sm:leading-tight">
+        {data.title}
+      </h1>
+
+      <p class="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+        {data.description}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1 text-sm text-[var(--text-muted)]">
+        <span>By</span>
+        {
+          data.authors.map((authorRef, idx) => {
+            const member = memberMap.get(authorRef.id);
+            return (
+              <>
+                {idx > 0 && <span>&amp;</span>}
+                <a
+                  href={withBase(`/members/#${authorRef.id}`)}
+                  class="font-medium text-[var(--text)] hover:text-emerald-600 dark:hover:text-emerald-400"
+                >
+                  {member?.data.name ?? authorRef.id}
+                </a>
+              </>
+            );
+          })
+        }
+      </div>
+    </header>
+
+    {
+      relatedProject && (
+        <a
+          href={withBase(`/projects/${relatedProject.id}/`)}
+          class="surface-card surface-card-interactive mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+        >
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              Related Project
+            </span>
+            <p class="font-semibold text-[var(--text)]">{relatedProject.data.title}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <OwnershipBadge ownership={relatedProject.data.ownership} compact />
+            <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">View →</span>
+          </div>
+        </a>
+      )
+    }
+
+    {
+      data.coverImage && (
+        <div class="mt-8 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+          <Image
+            src={data.coverImage}
+            alt={data.coverAlt ?? data.title}
+            width={1200}
+            height={675}
+            class="aspect-video w-full object-cover"
+          />
+        </div>
+      )
+    }
+
+    <div class="prose-content mt-8">
+      <Content />
+    </div>
+
+    {
+      data.tags.length > 0 && (
+        <div class="mt-8 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-6">
+          {data.tags.map((tag) => (
+            <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="mt-8">
+      <ShareBar url={canonicalUrl} title={data.title} />
+    </div>
+
+    {
+      (newerPost || olderPost) && (
+        <nav
+          aria-label="Post navigation"
+          class="mt-10 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+        >
+          <div>
+            {newerPost && (
+              <a
+                href={withBase(`/updates/${newerPost.id}/`)}
+                class="surface-card surface-card-interactive block rounded-xl p-4"
+              >
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  ← Newer
+                </span>
+                <p class="mt-1 text-sm font-semibold text-[var(--text)]">{newerPost.data.title}</p>
+              </a>
+            )}
+          </div>
+          <div>
+            {olderPost && (
+              <a
+                href={withBase(`/updates/${olderPost.id}/`)}
+                class="surface-card surface-card-interactive block rounded-xl p-4 sm:text-right"
+              >
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Older →
+                </span>
+                <p class="mt-1 text-sm font-semibold text-[var(--text)]">{olderPost.data.title}</p>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

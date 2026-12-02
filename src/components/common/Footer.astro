@@ -1,0 +1,82 @@
+---
+import { SITE } from '../../config/site';
+import { withBase } from '../../lib/url';
+---
+
+<footer class="mt-20 border-t border-[var(--border)] bg-[var(--surface)]/50">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div class="space-y-3 md:col-span-2">
+        <div class="flex items-center gap-2 font-semibold text-[var(--text)]">
+          <img src={withBase('/favicon.svg')} alt="" width="22" height="22" class="h-5 w-5 rounded" />
+          <span>{SITE.name}</span>
+        </div>
+        <p class="max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+          {SITE.independenceNote}
+        </p>
+        <div class="flex flex-wrap items-center gap-4 pt-1 text-sm">
+          <a
+            href={`mailto:${SITE.email}`}
+            class="font-mono text-xs text-emerald-600 hover:underline dark:text-emerald-400"
+          >
+            {SITE.email}
+          </a>
+          <a
+            href={withBase('/rss.xml')}
+            class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text)]"
+          >
+            RSS Feed
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6 text-sm">
+        <div class="space-y-2">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
+            Explore
+          </p>
+          <ul class="space-y-1.5 text-[var(--text-muted)]">
+            {
+              SITE.nav.map((item) => (
+                <li>
+                  <a href={withBase(item.href)} class="hover:text-[var(--text)]">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
+            Elsewhere
+          </p>
+          <ul class="space-y-1.5 text-[var(--text-muted)]">
+            {
+              SITE.socials.map((social) => (
+                <li>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-[var(--text)]"
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col justify-between gap-2 border-t border-[var(--border)] pt-6 font-mono text-xs text-[var(--text-muted)] sm:flex-row"
+    >
+      <span>© {new Date().getFullYear()} {SITE.name}. Built by independent makers.</span>
+      <span>Static site · Hosted on GitHub Pages</span>
+    </div>
+  </div>
+</footer>

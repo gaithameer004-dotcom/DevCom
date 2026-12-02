@@ -1,0 +1,260 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+import { SITE } from '../config/site';
+import { sortProjects, UPDATE_TYPE_LABELS } from '../lib/projects';
+import { getReadingTime } from '../lib/readingTime';
+import { withBase } from '../lib/url';
+
+const [allProjects, allMembers, allUpdates] = await Promise.all([
+  getCollection('projects'),
+  getCollection('members'),
+  getCollection('updates', ({ data }) => !data.draft),
+]);
+
+const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
+const memberNames = new Map(sortedMembers.map((m) => [m.id, m.data.name]));
+
+const featuredProjects = sortProjects(allProjects)
+  .filter((p) => p.data.featured)
+  .slice(0, 4);
+
+const latestUpdate = [...allUpdates].sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+)[0];
+---
+
+<BaseLayout description={SITE.tagline}>
+  <section class="mx-auto max-w-6xl px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
+    <div class="max-w-3xl space-y-6">
+      <div
+        class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
+      >
+        <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+        <span>Independent Software &amp; Game Collective</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.1]">
+        {SITE.tagline}
+      </h1>
+
+      <p
+        class="rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-3 text-sm leading-relaxed text-[var(--text-muted)]"
+      >
+        <strong class="font-semibold text-[var(--text)]">Transparent ownership:</strong>
+        {' '}{SITE.independenceNote}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href={withBase('/projects/')}
+          class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+        >
+          Explore Projects →
+        </a>
+        <a
+          href={withBase('/contact/')}
+          class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+        >
+          Collaborate or Connect
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          Selected Work
+        </p>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+          Featured Projects
+        </h2>
+      </div>
+      <a
+        href={withBase('/projects/')}
+        class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+      >
+        View all {allProjects.length} projects →
+      </a>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {featuredProjects.map((project) => <ProjectCard project={project} memberNames={memberNames} />)}
+    </div>
+  </section>
+
+  {
+    latestUpdate && (
+      <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              From the Lab
+            </p>
+            <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+              Latest Devlog &amp; Update
+            </h2>
+          </div>
+          <a
+            href={withBase('/updates/')}
+            class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+          >
+            All updates →
+          </a>
+        </div>
+
+        <article class="surface-card surface-card-interactive overflow-hidden rounded-2xl">
+          <div class="grid md:grid-cols-[320px_1fr]">
+            {latestUpdate.data.coverImage && (
+              <a
+                href={withBase(`/updates/${latestUpdate.id}/`)}
+                class="block overflow-hidden border-b border-[var(--border)] md:border-r md:border-b-0"
+              >
+                <Image
+                  src={latestUpdate.data.coverImage}
+                  alt={latestUpdate.data.coverAlt ?? latestUpdate.data.title}
+                  width={640}
+                  height={360}
+                  class="aspect-video h-full w-full object-cover"
+                />
+              </a>
+            )}
+            <div class="flex flex-col justify-between gap-4 p-6">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+                  <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+                    {UPDATE_TYPE_LABELS[latestUpdate.data.type]}
+                  </span>
+                  <time datetime={latestUpdate.data.publishedAt.toISOString()} class="tabular-nums">
+                    {latestUpdate.data.publishedAt.toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </time>
+                  <span>·</span>
+                  <span>{getReadingTime(latestUpdate.body ?? '')}</span>
+                </div>
+                <h3 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+                  <a
+                    href={withBase(`/updates/${latestUpdate.id}/`)}
+                    class="hover:text-emerald-600 dark:hover:text-emerald-400"
+                  >
+                    {latestUpdate.data.title}
+                  </a>
+                </h3>
+                <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+                  {latestUpdate.data.description}
+                </p>
+              </div>
+              <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+                <span>
+                  By{' '}
+                  {latestUpdate.data.authors
+                    .map((a) => memberNames.get(a.id) ?? a.id)
+                    .join(', ')}
+                </span>
+                <a
+                  href={withBase(`/updates/${latestUpdate.id}/`)}
+                  class="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  Read post →
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    )
+  }
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          The Guild
+        </p>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+          Independent Builders
+        </h2>
+      </div>
+      <a
+        href={withBase('/members/')}
+        class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+      >
+        Full member profiles →
+      </a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        sortedMembers.map((member) => {
+          const initials = member.data.name
+            .split(' ')
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join('');
+          return (
+            <a
+              href={withBase(`/members/#${member.id}`)}
+              class="surface-card surface-card-interactive flex flex-col gap-3 rounded-2xl p-5"
+            >
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  {initials}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="truncate text-sm font-semibold text-[var(--text)]">
+                    {member.data.name}
+                  </h3>
+                  <p class="truncate text-xs text-[var(--text-muted)]">{member.data.role}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                {member.data.focusAreas.slice(0, 2).map((area) => (
+                  <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    {area}
+                  </span>
+                ))}
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+    <div
+      class="surface-card flex flex-col justify-between gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-8"
+    >
+      <div class="max-w-xl space-y-1.5">
+        <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+          Building something or hosting an event?
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          We love meeting conference organizers, external artists and audio partners, and developers
+          shipping independent work.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={`mailto:${SITE.email}`}
+          class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+        >
+          {SITE.email}
+        </a>
+        <a
+          href={withBase('/contact/')}
+          class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+        >
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

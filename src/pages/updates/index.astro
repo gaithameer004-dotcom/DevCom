@@ -1,0 +1,131 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UpdateCard from '../../components/updates/UpdateCard.astro';
+import { UPDATE_TYPE_LABELS } from '../../lib/projects';
+import { withBase } from '../../lib/url';
+
+const [allUpdates, allMembers, allProjects] = await Promise.all([
+  getCollection('updates', ({ data }) => !data.draft),
+  getCollection('members'),
+  getCollection('projects'),
+]);
+
+const sortedUpdates = [...allUpdates].sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+const memberNames = new Map(allMembers.map((m) => [m.id, m.data.name]));
+const projectTitles = new Map(allProjects.map((p) => [p.id, p.data.title]));
+
+const typeOptions = [
+  { value: 'all', label: 'All Updates' },
+  { value: 'devlog', label: UPDATE_TYPE_LABELS.devlog },
+  { value: 'launch', label: UPDATE_TYPE_LABELS.launch },
+  { value: 'technical', label: UPDATE_TYPE_LABELS.technical },
+  { value: 'milestone', label: UPDATE_TYPE_LABELS.milestone },
+];
+---
+
+<BaseLayout
+  title="Updates & Devlogs"
+  description="Short milestone posts, launch announcements, and technical breakdowns from Forgeline Collective."
+>
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl space-y-3">
+        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          Devlog Archive
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+          Updates &amp; Devlogs
+        </h1>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          Short build logs, postmortems, and launch notes published on permanent shareable URLs.
+        </p>
+      </div>
+
+      <a
+        href={withBase('/rss.xml')}
+        class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+      >
+        RSS Feed ↗
+      </a>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter updates by type">
+      {
+        typeOptions.map((opt) => (
+          <button
+            type="button"
+            data-update-filter={opt.value}
+            aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+            class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
+              opt.value === 'all'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+    <div class="grid gap-5">
+      {
+        sortedUpdates.map((post) => (
+          <UpdateCard post={post} memberNames={memberNames} projectTitles={projectTitles} />
+        ))
+      }
+    </div>
+
+    <p
+      id="updates-empty"
+      class="surface-card mt-5 hidden rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]"
+    >
+      No posts published under this category yet.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-update-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-update-card]'));
+  const emptyEl = document.getElementById('updates-empty');
+
+  const ACTIVE = [
+    'border-emerald-500/40',
+    'bg-emerald-500/15',
+    'text-emerald-700',
+    'dark:text-emerald-300',
+  ];
+  const INACTIVE = [
+    'border-[var(--border)]',
+    'bg-[var(--surface)]',
+    'text-[var(--text-muted)]',
+  ];
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.updateFilter || 'all';
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const show = selected === 'all' || card.dataset.type === selected;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+
+      emptyEl?.classList.toggle('hidden', visible > 0);
+
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.remove(...ACTIVE, ...INACTIVE);
+        b.classList.add(...(active ? ACTIVE : INACTIVE));
+      });
+    });
+  });
+</script>

@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import OwnershipBadge from '../common/OwnershipBadge.astro';
+import { CATEGORY_LABELS } from '../../lib/projects';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  memberNames: Map<string, string>;
+}
+
+const { project, memberNames } = Astro.props;
+const { data, id } = project;
+const visibleTech = data.techStack.slice(0, 3);
+const extraTechCount = Math.max(0, data.techStack.length - visibleTech.length);
+
+const contributors = [
+  ...data.members.map((m) => memberNames.get(m.member.id) ?? m.member.id),
+  ...data.externalCollaborators.map((c) => `${c.name} (External)`),
+];
+---
+
+<article
+  data-project-card
+  data-category={data.category}
+  data-ownership={data.ownership}
+  class="surface-card surface-card-interactive group flex flex-col overflow-hidden rounded-2xl"
+>
+  <a href={withBase(`/projects/${id}/`)} class="block overflow-hidden border-b border-[var(--border)]">
+    <Image
+      src={data.coverImage}
+      alt={data.coverAlt}
+      width={800}
+      height={450}
+      class="aspect-video w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+    />
+  </a>
+
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <OwnershipBadge ownership={data.ownership} compact />
+      <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+        {CATEGORY_LABELS[data.category]} · {data.year}
+      </span>
+    </div>
+
+    <div class="space-y-1.5">
+      <h3 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+        <a
+          href={withBase(`/projects/${id}/`)}
+          class="hover:text-emerald-600 dark:hover:text-emerald-400"
+        >
+          {data.title}
+        </a>
+      </h3>
+      <p class="line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
+        {data.tagline}
+      </p>
+    </div>
+
+    <div class="mt-auto space-y-3 pt-2">
+      <div class="flex flex-wrap gap-1.5">
+        {
+          visibleTech.map((tech) => (
+            <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+              {tech}
+            </span>
+          ))
+        }
+        {
+          extraTechCount > 0 && (
+            <span class="rounded-md border border-[var(--border)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+              +{extraTechCount}
+            </span>
+          )
+        }
+      </div>
+
+      <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+        <span class="truncate">{contributors.join(', ')}</span>
+        <a
+          href={withBase(`/projects/${id}/`)}
+          class="ml-3 shrink-0 font-mono text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+          aria-label={`View ${data.title} details`}
+        >
+          Details →
+        </a>
+      </div>
+    </div>
+  </div>
+</article>

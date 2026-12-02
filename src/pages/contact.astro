@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { withBase } from '../lib/url';
+
+const audiences = [
+  {
+    title: 'Event & Conference Organizers',
+    body: 'Looking for indie game showcase booths, technical talks, or student/alumni project demos? We bring playable builds and practical engineering postmortems.',
+  },
+  {
+    title: 'External Collaborators',
+    body: 'Audio designers, 2D/3D artists, writers, and specialist engineers—we regularly partner on member projects with transparent, named credit.',
+  },
+  {
+    title: 'Fellow Independent Builders',
+    body: 'Shipping your own games, apps, or early-stage tools and want a low-ego guild to trade feedback and share momentum? Say hello.',
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with Forgeline Collective for conference showcases, external collaborations, or joining the builder lab."
+>
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6">
+    <div class="max-w-2xl space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        Connect
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+        Get in Touch
+      </h1>
+      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+        Reach the collective via our shared inbox or connect with individual builders directly on
+        the{' '}
+        <a
+          href={withBase('/members/')}
+          class="text-emerald-600 underline underline-offset-2 dark:text-emerald-400"
+        >
+          Members page
+        </a>
+        .
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <div class="surface-card flex flex-col justify-between gap-5 rounded-2xl p-6">
+        <div class="space-y-2">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            Shared Collective Email
+          </p>
+          <p class="font-mono text-xl font-semibold text-[var(--text)] sm:text-2xl">
+            {SITE.email}
+          </p>
+          <p class="text-sm text-[var(--text-muted)]">
+            Best for conference inquiries, press/showcase packs, and multi-member collaborations.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={`mailto:${SITE.email}`}
+            class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+          >
+            Send Email ↗
+          </a>
+          <button
+            type="button"
+            id="copy-email-btn"
+            data-email={SITE.email}
+            class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+          >
+            Copy address
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card flex flex-col justify-between gap-5 rounded-2xl p-6">
+        <div class="space-y-2">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            Organization &amp; Socials
+          </p>
+          <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+            Follow our launch announcements, devlogs, and shared open-source repositories.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          {
+            SITE.socials.map((social) => (
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-press flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+              >
+                <span>{social.label}</span>
+                <span class="font-mono text-xs text-[var(--text-muted)]">↗</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      {
+        audiences.map((item) => (
+          <div class="surface-card space-y-2 rounded-2xl p-5">
+            <h2 class="text-base font-semibold text-[var(--text)]">{item.title}</h2>
+            <p class="text-sm leading-relaxed text-[var(--text-muted)]">{item.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const emailBtn = document.getElementById('copy-email-btn') as HTMLButtonElement | null;
+  emailBtn?.addEventListener('click', async () => {
+    const email = emailBtn.dataset.email;
+    if (!email) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      emailBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        emailBtn.textContent = 'Copy address';
+      }, 1800);
+    } catch {
+      emailBtn.textContent = 'Copy failed';
+    }
+  });
+</script>
