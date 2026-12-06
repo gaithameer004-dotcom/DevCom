@@ -28,7 +28,7 @@ const typeOptions = [
 
 <BaseLayout
   title="Updates & Devlogs"
-  description="Short milestone posts, launch announcements, and technical breakdowns from Forgeline Collective."
+  description="Short milestone posts, launch announcements, and technical breakdowns from DevCom."
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -57,54 +57,64 @@ const typeOptions = [
       </a>
     </div>
 
-    <div class="mt-8">
-      <div
-        data-update-track
-        class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
-        role="group"
-        aria-label="Filter updates by type"
-      >
-        <span
-          data-update-indicator
-          aria-hidden="true"
-          class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
-        ></span>
-        {
-          typeOptions.map((opt) => (
-            <button
-              type="button"
-              data-update-filter={opt.value}
-              data-i18n={opt.i18n}
-              aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-              class={`btn-press relative z-10 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
-                opt.value === 'all'
-                  ? 'text-[var(--text)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))
-        }
-      </div>
-    </div>
+    {
+      sortedUpdates.length > 0 && (
+        <div class="mt-8">
+          <div
+            data-update-track
+            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            role="group"
+            aria-label="Filter updates by type"
+          >
+            <span
+              data-update-indicator
+              aria-hidden="true"
+              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+            ></span>
+            {
+              typeOptions.map((opt) => (
+                <button
+                  type="button"
+                  data-update-filter={opt.value}
+                  data-i18n={opt.i18n}
+                  aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+                  class={`btn-press relative z-10 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    opt.value === 'all'
+                      ? 'text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      )
+    }
   </section>
 
   <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-    <div class="grid gap-5">
-      {
-        sortedUpdates.map((post) => (
-          <UpdateCard post={post} memberNames={memberNames} projectTitles={projectTitles} />
-        ))
-      }
-    </div>
+    {
+      sortedUpdates.length > 0 && (
+        <div class="grid gap-5">
+          {sortedUpdates.map((post) => (
+            <UpdateCard post={post} memberNames={memberNames} projectTitles={projectTitles} />
+          ))}
+        </div>
+      )
+    }
 
     <p
       id="updates-empty"
-      data-i18n="updates-empty"
-      class="liquid-glass mt-5 hidden rounded-3xl p-8 text-center text-sm text-[var(--text-muted)]"
+      data-i18n={sortedUpdates.length === 0 ? 'updates-none' : 'updates-empty'}
+      class={`liquid-glass rounded-3xl p-8 text-center text-sm text-[var(--text-muted)] ${
+        sortedUpdates.length > 0 ? 'mt-5 hidden' : ''
+      }`}
     >
-      No posts published under this category yet.
+      {sortedUpdates.length === 0
+        ? 'No updates or devlogs published yet.'
+        : 'No posts published under this category yet.'}
     </p>
   </section>
 </BaseLayout>
@@ -132,53 +142,55 @@ const typeOptions = [
     }
   }
 
-  moveIndicator(buttons[0], true);
+  if (buttons.length > 0) {
+    moveIndicator(buttons[0], true);
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const selected = btn.dataset.updateFilter || 'all';
-      let visible = 0;
-      const newlyShown: HTMLElement[] = [];
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.updateFilter || 'all';
+        let visible = 0;
+        const newlyShown: HTMLElement[] = [];
 
-      cards.forEach((card) => {
-        const wasHidden = card.classList.contains('hidden');
-        const show = selected === 'all' || card.dataset.type === selected;
-        card.classList.toggle('hidden', !show);
-        if (show) {
-          visible += 1;
-          if (wasHidden) newlyShown.push(card);
-        }
-      });
-
-      if (!reduceMotion && newlyShown.length > 0) {
-        newlyShown.forEach((card) => {
-          card.animate(
-            [
-              { opacity: 0.4, transform: 'translateY(6px)' },
-              { opacity: 1, transform: 'translateY(0)' },
-            ],
-            { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
-          );
+        cards.forEach((card) => {
+          const wasHidden = card.classList.contains('hidden');
+          const show = selected === 'all' || card.dataset.type === selected;
+          card.classList.toggle('hidden', !show);
+          if (show) {
+            visible += 1;
+            if (wasHidden) newlyShown.push(card);
+          }
         });
-      }
 
-      emptyEl?.classList.toggle('hidden', visible > 0);
-      moveIndicator(btn, false);
+        if (!reduceMotion && newlyShown.length > 0) {
+          newlyShown.forEach((card) => {
+            card.animate(
+              [
+                { opacity: 0.4, transform: 'translateY(6px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+              ],
+              { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+            );
+          });
+        }
 
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.setAttribute('aria-pressed', String(active));
-        b.classList.toggle('text-[var(--text)]', active);
-        b.classList.toggle('text-[var(--text-muted)]', !active);
+        emptyEl?.classList.toggle('hidden', visible > 0);
+        moveIndicator(btn, false);
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('text-[var(--text)]', active);
+          b.classList.toggle('text-[var(--text-muted)]', !active);
+        });
       });
     });
-  });
 
-  const realign = () => {
-    const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
-    moveIndicator(active, true);
-  };
+    const realign = () => {
+      const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+      moveIndicator(active, true);
+    };
 
-  window.addEventListener('resize', realign, { passive: true });
-  window.addEventListener('devcom:langchange', realign);
+    window.addEventListener('resize', realign, { passive: true });
+    window.addEventListener('devcom:langchange', realign);
+  }
 </script>

@@ -7,7 +7,7 @@ ownershipNote: "100% independently owned and engineered by Islam Elmurzaev."
 status: "active"
 year: 2026
 featured: true
-featuredOrder: 5
+featuredOrder: 1
 coverImage: "../../assets/projects/noxciyn-cover.png"
 coverAlt: "NoxčiynŽajničuö public library interface showcasing Chechen literary translation platform"
 gallery:

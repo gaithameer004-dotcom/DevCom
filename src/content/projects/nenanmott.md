@@ -7,7 +7,7 @@ ownershipNote: "100% independently owned and engineered by Islam Elmurzaev."
 status: "active"
 year: 2026
 featured: true
-featuredOrder: 6
+featuredOrder: 2
 coverImage: "../../assets/projects/nenanmott-cover.jpg"
 coverAlt: "NenanMott Chechen language learning emblem and wordmark"
 techStack:

@@ -16,7 +16,7 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'footer-copy': 'Создано независимыми разработчиками.',
     'footer-hosted': 'Статический сайт · GitHub Pages',
     'footer-note':
-      'Мы — объединение независимых разработчиков, а не единая компания. Каждый участник сохраняет 100% прав на свои проекты и стартапы.',
+      'Создано независимыми разработчиками и создателями игр — каждый участник сохраняет 100% прав на свои проекты и стартапы.',
 
     'hero-tagline':
       'Независимое объединение разработчиков и создателей игр: мы делаем приложения, игры и веб-платформы.',
@@ -99,6 +99,7 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'updates-subtitle': 'Короткие заметки о разработке, постмортемы и анонсы релизов.',
     'updates-all': 'Все записи',
     'updates-empty': 'В этой категории пока нет публикаций.',
+    'updates-none': 'Пока нет опубликованных обновлений и девлогов.',
     'type-devlog': 'Девлог',
     'type-launch': 'Релиз',
     'type-technical': 'Техническая',
@@ -115,16 +116,14 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
 
     'contact-eyebrow': 'Связь',
     'contact-title': 'Связаться с нами',
-    'contact-subtitle-prefix': 'Напишите на общую почту коллектива или свяжитесь с участниками напрямую на странице',
+    'contact-subtitle-prefix': 'Свяжитесь через наш репозиторий GitHub или напрямую с участниками на странице',
     'contact-subtitle-link': 'Участники',
-    'contact-email-label': 'Общая почта коллектива',
-    'contact-email-desc':
-      'Подходит для запросов о конференциях, презентациях и совместных проектах.',
-    'contact-send-email': 'Написать письмо ↗',
-    'contact-copy-email': 'Копировать адрес',
-    'contact-copied': 'Скопировано',
-    'contact-socials-label': 'Организация и соцсети',
-    'contact-socials-desc': 'Следите за релизами, девлогами и открытыми репозиториями.',
+    'contact-repo-label': 'Общий репозиторий GitHub',
+    'contact-repo-desc': 'Следите за релизами, открывайте issue или предлагайте идеи прямо в нашем публичном репозитории.',
+    'contact-open-repo': 'Открыть GitHub ↗',
+    'contact-browse-members': 'Все участники →',
+    'contact-builders-label': 'Контакты участников',
+    'contact-builders-desc': 'Свяжитесь с нашими разработчиками напрямую через их профили и личные ссылки.',
     'contact-aud-1-title': 'Организаторам событий и конференций',
     'contact-aud-1-body':
       'Ищете инди-стенды для игр, технические доклады или демо проектов? Мы привезём играбельные билды и практические разборы.',
@@ -214,7 +213,7 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'footer-copy': 'Bağımsız geliştiriciler tarafından üretildi.',
     'footer-hosted': 'Statik site · GitHub Pages',
     'footer-note':
-      'Tek bir şirket değil, bağımsız geliştiricilerden oluşan bir kolektifiz. Her üye bireysel projelerinin ve girişimlerinin %100 mülkiyetini elinde tutar.',
+      'Bağımsız geliştiriciler ve oyun yapımcıları tarafından kuruldu — her üye bireysel projelerinin ve girişimlerinin %100 mülkiyetini elinde tutar.',
 
     'hero-tagline':
       'Uygulamalar, oyunlar ve web platformları geliştiren bağımsız geliştirici ve oyun yapımcısı kolektifi.',
@@ -297,6 +296,7 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'updates-subtitle': 'Kalıcı bağlantılarla yayınlanan kısa geliştirme notları, incelemeler ve duyurular.',
     'updates-all': 'Tüm Güncellemeler',
     'updates-empty': 'Bu kategoride henüz yayınlanmış bir yazı yok.',
+    'updates-none': 'Henüz yayınlanmış bir güncelleme veya geliştirici günlüğü yok.',
     'type-devlog': 'Geliştirici Günlüğü',
     'type-launch': 'Lansman',
     'type-technical': 'Teknik',
@@ -313,17 +313,14 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
 
     'contact-eyebrow': 'İletişim',
     'contact-title': 'İletişime Geçin',
-    'contact-subtitle-prefix': 'Ortak kolektif e-postamız üzerinden ulaşın veya doğrudan geliştiricilerle bağlantı kurun:',
+    'contact-subtitle-prefix': 'GitHub depomuz üzerinden ulaşın veya doğrudan geliştiricilerle bağlantı kurun:',
     'contact-subtitle-link': 'Üyeler sayfası',
-    'contact-email-label': 'Ortak Kolektif E-postası',
-    'contact-email-desc':
-      'Konferans başvuruları, basın/tanıtım paketleri ve çoklu iş birlikleri için idealdir.',
-    'contact-send-email': 'E-posta Gönder ↗',
-    'contact-copy-email': 'Adresi kopyala',
-    'contact-copied': 'Kopyalandı',
-    'contact-socials-label': 'Organizasyon ve Sosyal Ağlar',
-    'contact-socials-desc':
-      'Lansman duyurularımızı, geliştirici günlüklerimizi ve açık kaynak depolarımızı takip edin.',
+    'contact-repo-label': 'Ortak GitHub Deposu',
+    'contact-repo-desc': 'Sürümleri takip edin, issue açın veya açık depomuz üzerinden doğrudan iletişime geçin.',
+    'contact-open-repo': 'GitHub’ı Aç ↗',
+    'contact-browse-members': 'Üyeleri Gör →',
+    'contact-builders-label': 'Doğrudan Üye Bağlantıları',
+    'contact-builders-desc': 'Aktif üyelerimizle profilleri ve kişisel kanalları üzerinden doğrudan iletişime geçin.',
     'contact-aud-1-title': 'Etkinlik ve Konferans Organizatörleri',
     'contact-aud-1-body':
       'Bağımsız oyun stantları, teknik konuşmalar veya proje demoları mı arıyorsunuz? Oynanabilir sürümler ve mühendislik deneyimleriyle geliyoruz.',

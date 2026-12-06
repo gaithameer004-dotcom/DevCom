@@ -8,7 +8,7 @@ function normalizeBase(rawBase) {
   return withLeading.replace(/\/+$/, '');
 }
 
-const site = process.env.SITE_URL || 'https://forgeline-collective.github.io';
+const site = process.env.SITE_URL || 'https://gaithameer004-dotcom.github.io';
 const base = normalizeBase(process.env.BASE_PATH);
 
 export default defineConfig({

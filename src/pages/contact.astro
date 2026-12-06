@@ -1,7 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 import { withBase } from '../lib/url';
+
+const allMembers = await getCollection('members');
+const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
 
 const audiences = [
   {
@@ -27,7 +31,7 @@ const audiences = [
 
 <BaseLayout
   title="Contact"
-  description="Get in touch with Forgeline Collective for conference showcases, external collaborations, or joining the builder lab."
+  description="Get in touch with DevCom builders for conference showcases, external collaborations, or project inquiries."
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6">
     <div class="hero-stagger max-w-2xl space-y-3">
@@ -43,7 +47,7 @@ const audiences = [
       </h1>
       <p style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
         <span data-i18n="contact-subtitle-prefix">
-          Reach the collective via our shared inbox or connect with individual builders directly on
+          Reach out via our shared GitHub repository or connect with individual builders directly on
           the
         </span>{' '}
         <a
@@ -60,62 +64,99 @@ const audiences = [
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
       <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p data-i18n="contact-email-label" class="text-xs font-medium text-[var(--text-muted)]">
-            Shared Collective Email
+          <p data-i18n="contact-repo-label" class="text-xs font-medium text-[var(--text-muted)]">
+            Shared GitHub Repository
           </p>
-          <p class="font-mono text-xl font-semibold text-[var(--text)] sm:text-2xl">
-            {SITE.email}
+          <p class="break-all font-mono text-lg font-semibold text-[var(--text)] sm:text-xl">
+            gaithameer004-dotcom/DevCom
           </p>
-          <p data-i18n="contact-email-desc" class="text-sm text-[var(--text-muted)]">
-            Best for conference inquiries, press/showcase packs, and multi-member collaborations.
+          <p data-i18n="contact-repo-desc" class="text-sm text-[var(--text-muted)]">
+            Follow releases, open issues, or collaborate directly through our public repository.
           </p>
         </div>
 
         <div class="flex flex-wrap gap-3">
           <a
-            href={`mailto:${SITE.email}`}
-            data-i18n="contact-send-email"
+            href={SITE.githubOrg}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="contact-open-repo"
             class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2 text-sm font-semibold"
           >
-            Send Email ↗
+            Open GitHub ↗
           </a>
-          <button
-            type="button"
-            id="copy-email-btn"
-            data-email={SITE.email}
-            data-i18n="contact-copy-email"
+          <a
+            href={withBase('/members/')}
+            data-i18n="contact-browse-members"
             class="btn-press liquid-recess inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
           >
-            Copy address
-          </button>
+            Browse Members →
+          </a>
         </div>
       </div>
 
       <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p data-i18n="contact-socials-label" class="text-xs font-medium text-[var(--text-muted)]">
-            Organization &amp; Socials
+          <p data-i18n="contact-builders-label" class="text-xs font-medium text-[var(--text-muted)]">
+            Direct Builder Contacts
           </p>
-          <p data-i18n="contact-socials-desc" class="text-sm leading-relaxed text-[var(--text-muted)]">
-            Follow our launch announcements, devlogs, and shared open-source repositories.
+          <p data-i18n="contact-builders-desc" class="text-sm leading-relaxed text-[var(--text-muted)]">
+            Reach out directly to our active members via their profiles and personal channels.
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <ul class="space-y-2.5">
           {
-            SITE.socials.map((social) => (
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-press liquid-recess flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
-              >
-                <span>{social.label}</span>
-                <span class="font-mono text-xs text-[var(--text-muted)]">↗</span>
-              </a>
+            sortedMembers.map((member) => (
+              <li class="liquid-recess flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                <div class="min-w-0">
+                  <a
+                    href={withBase(`/members/${member.id}/`)}
+                    class="text-sm font-semibold text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    {member.data.name}
+                  </a>
+                  <p
+                    data-i18n={`member.${member.id}.role`}
+                    class="truncate text-xs text-[var(--text-muted)]"
+                  >
+                    {member.data.role}
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  {member.data.links.github && (
+                    <a
+                      href={member.data.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-press rounded-full border border-[var(--border)] px-3 py-1 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                  {member.data.links.linkedin && (
+                    <a
+                      href={member.data.links.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-press rounded-full border border-[var(--border)] px-3 py-1 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                    >
+                      LinkedIn ↗
+                    </a>
+                  )}
+                  {member.data.links.email && (
+                    <a
+                      href={`mailto:${member.data.links.email}`}
+                      class="btn-press rounded-full border border-[var(--border)] px-3 py-1 font-mono text-xs text-[var(--accent)] hover:border-[var(--border-strong)]"
+                    >
+                      Email ↗
+                    </a>
+                  )}
+                </div>
+              </li>
             ))
           }
-        </div>
+        </ul>
       </div>
     </div>
 
@@ -131,20 +172,3 @@ const audiences = [
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  const emailBtn = document.getElementById('copy-email-btn') as HTMLButtonElement | null;
-  emailBtn?.addEventListener('click', async () => {
-    const email = emailBtn.dataset.email;
-    if (!email) return;
-    try {
-      await navigator.clipboard.writeText(email);
-      emailBtn.textContent = 'Copied';
-      setTimeout(() => {
-        emailBtn.textContent = emailBtn.dataset.i18nFallback ?? 'Copy address';
-      }, 1800);
-    } catch {
-      emailBtn.textContent = 'Copy failed';
-    }
-  });
-</script>

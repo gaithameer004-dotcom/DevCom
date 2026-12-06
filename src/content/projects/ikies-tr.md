@@ -6,7 +6,8 @@ ownership: "member"
 ownershipNote: "Designed and developed by Islam Elmurzaev during an engineering internship."
 status: "shipped"
 year: 2025
-featured: false
+featured: true
+featuredOrder: 4
 coverImage: "../../assets/projects/ikies-cover.jpg"
 coverAlt: "İkies Elektronik corporate landing page featuring industrial telecom tower and dark navigation"
 techStack:

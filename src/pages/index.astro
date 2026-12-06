@@ -108,7 +108,7 @@ const latestUpdate = [...allUpdates].sort(
         </div>
 
         <article class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl">
-          <div class="grid md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+          <div class={`grid ${latestUpdate.data.coverImage ? 'md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]' : ''}`}>
             {latestUpdate.data.coverImage && (
               <a
                 href={withBase(`/updates/${latestUpdate.id}/`)}
@@ -251,10 +251,12 @@ const latestUpdate = [...allUpdates].sort(
       </div>
       <div class="flex flex-wrap gap-3">
         <a
-          href={`mailto:${SITE.email}`}
+          href={SITE.githubOrg}
+          target="_blank"
+          rel="noopener noreferrer"
           class="btn-press liquid-recess inline-flex items-center rounded-full px-5 py-2.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
         >
-          {SITE.email}
+          GitHub ↗
         </a>
         <a
           href={withBase('/contact/')}

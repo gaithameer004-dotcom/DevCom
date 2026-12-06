@@ -7,9 +7,9 @@ test('withBase handles root base correctly', () => {
   assert.equal(withBase('/', '/'), '/');
   assert.equal(withBase('/projects/', '/'), '/projects/');
   assert.equal(withBase('projects/', '/'), '/projects/');
-  assert.equal(withBase('/members/#deniz-kaya', '/'), '/members/#deniz-kaya');
-  assert.equal(withBase('https://github.com/org', '/'), 'https://github.com/org');
-  assert.equal(withBase('mailto:hello@forgeline.dev', '/'), 'mailto:hello@forgeline.dev');
+  assert.equal(withBase('/members/islam-elmurzaev/', '/'), '/members/islam-elmurzaev/');
+  assert.equal(withBase('https://github.com/gaithameer004-dotcom/DevCom', '/'), 'https://github.com/gaithameer004-dotcom/DevCom');
+  assert.equal(withBase('mailto:islam.elmurzaev.2004@gmail.com', '/'), 'mailto:islam.elmurzaev.2004@gmail.com');
   assert.equal(withBase('#top', '/'), '#top');
 });
 
@@ -17,28 +17,28 @@ test('withBase handles subpath base without double-prefixing', () => {
   assert.equal(withBase('/', '/DevCom/'), '/DevCom/');
   assert.equal(withBase('/', '/DevCom'), '/DevCom/');
   assert.equal(withBase('/projects/', '/DevCom/'), '/DevCom/projects/');
-  assert.equal(withBase('/members/#deniz-kaya', '/DevCom'), '/DevCom/members/#deniz-kaya');
+  assert.equal(withBase('/members/islam-elmurzaev/', '/DevCom'), '/DevCom/members/islam-elmurzaev/');
   assert.equal(withBase('/DevCom/_astro/cover.webp', '/DevCom/'), '/DevCom/_astro/cover.webp');
   assert.equal(withBase('/DevCom', '/DevCom/'), '/DevCom');
 });
 
 test('toAbsoluteUrl produces canonical and OG URLs cleanly', () => {
-  const site = 'https://forgeline-collective.github.io';
+  const site = 'https://gaithameer004-dotcom.github.io';
   assert.equal(
     toAbsoluteUrl('/og-default.png', site, '/DevCom/'),
-    'https://forgeline-collective.github.io/DevCom/og-default.png'
+    'https://gaithameer004-dotcom.github.io/DevCom/og-default.png'
   );
   assert.equal(
     toAbsoluteUrl('/DevCom/_astro/cover.webp', site, '/DevCom/'),
-    'https://forgeline-collective.github.io/DevCom/_astro/cover.webp'
+    'https://gaithameer004-dotcom.github.io/DevCom/_astro/cover.webp'
   );
   assert.equal(
-    toAbsoluteUrl('/updates/launch/', site, '/'),
-    'https://forgeline-collective.github.io/updates/launch/'
+    toAbsoluteUrl('/projects/nenanmott/', site, '/'),
+    'https://gaithameer004-dotcom.github.io/projects/nenanmott/'
   );
   assert.equal(
-    toAbsoluteUrl('https://cdn.example.com/card.png', site, '/DevCom/'),
-    'https://cdn.example.com/card.png'
+    toAbsoluteUrl('https://cdn.github.io/card.png', site, '/DevCom/'),
+    'https://cdn.github.io/card.png'
   );
 });
 

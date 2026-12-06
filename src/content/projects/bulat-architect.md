@@ -17,7 +17,7 @@ members:
   - member: "islam-elmurzaev"
     role: "Designer & Developer"
 links:
-  live: "https://oylancha.github.io"
+  live: "https://oylancha.github.io/TheArchitect/"
 ---
 
 **Bulat Architect** is a personal portfolio website designed and developed by Islam Elmurzaev for his father, an architect specializing in modern residential architecture.

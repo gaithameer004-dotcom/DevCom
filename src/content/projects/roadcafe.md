@@ -6,7 +6,8 @@ ownership: "member"
 ownershipNote: "Co-built by Islam Elmurzaev with Applied Project Management teammates Emre Özdemir, Alina Nabiullina, and Shervin Kazemi."
 status: "shipped"
 year: 2025
-featured: false
+featured: true
+featuredOrder: 3
 coverImage: "../../assets/projects/roadcafe-cover.png"
 coverAlt: "Byte and Bite (RoadCafe) title artwork featuring mascot characters and team credits"
 gallery:

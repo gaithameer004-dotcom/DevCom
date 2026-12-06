@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: `${SITE.name} — Updates & Devlogs`,
     description: SITE.tagline,
-    site: context.site ?? 'https://forgeline-collective.github.io',
+    site: context.site ?? 'https://gaithameer004-dotcom.github.io',
     items: sorted.map((post) => ({
       title: post.data.title,
       pubDate: post.data.publishedAt,

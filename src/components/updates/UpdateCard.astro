@@ -30,7 +30,7 @@ const relatedProjectTitle = data.relatedProject
   data-type={data.type}
   class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl"
 >
-  <div class="grid md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
+  <div class={`grid ${data.coverImage ? 'md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]' : ''}`}>
     {
       data.coverImage && (
         <a
