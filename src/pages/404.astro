@@ -9,34 +9,42 @@ import { withBase } from '../lib/url';
   noindex
 >
   <section class="mx-auto flex max-w-2xl flex-col items-start gap-4 px-4 py-24 sm:px-6">
-    <span class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-      404 · Not Found
-    </span>
-    <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-      This route does not exist.
-    </h1>
-    <p class="text-sm leading-relaxed text-[var(--text-muted)]">
-      The link may have moved or been mistyped. Jump back to our main sections below.
-    </p>
-    <div class="flex flex-wrap gap-3 pt-2">
-      <a
-        href={withBase('/')}
-        class="btn-press rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+    <div class="liquid-glass w-full space-y-4 rounded-3xl p-8">
+      <span class="font-mono text-xs font-medium text-[var(--accent)]">
+        404 · Not Found
+      </span>
+      <h1
+        data-i18n="notfound-title"
+        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
       >
-        Back Home
-      </a>
-      <a
-        href={withBase('/projects/')}
-        class="btn-press rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
-      >
-        Browse Projects
-      </a>
-      <a
-        href={withBase('/updates/')}
-        class="btn-press rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
-      >
-        Read Updates
-      </a>
+        This route does not exist.
+      </h1>
+      <p data-i18n="notfound-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
+        The link may have moved or been mistyped. Jump back to our main sections below.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a
+          href={withBase('/')}
+          data-i18n="notfound-home"
+          class="btn-press btn-accent rounded-full px-5 py-2 text-sm font-semibold"
+        >
+          Back Home
+        </a>
+        <a
+          href={withBase('/projects/')}
+          data-i18n="notfound-projects"
+          class="btn-press liquid-recess rounded-full px-5 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+        >
+          Browse Projects
+        </a>
+        <a
+          href={withBase('/updates/')}
+          data-i18n="notfound-updates"
+          class="btn-press liquid-recess rounded-full px-5 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+        >
+          Read Updates
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>

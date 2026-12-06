@@ -11,15 +11,15 @@ const meta = OWNERSHIP_META[ownership];
 
 const styles: Record<OwnershipType, { pill: string; dot: string }> = {
   collective: {
-    pill: 'bg-emerald-500/12 text-emerald-700 border-emerald-600/30 dark:text-emerald-300 dark:border-emerald-400/30',
+    pill: 'bg-emerald-500/12 text-emerald-700 border-emerald-600/25 dark:text-emerald-300 dark:border-emerald-400/25',
     dot: 'bg-emerald-500 dark:bg-emerald-400',
   },
   member: {
-    pill: 'bg-sky-500/12 text-sky-700 border-sky-600/30 dark:text-sky-300 dark:border-sky-400/30',
+    pill: 'bg-sky-500/12 text-sky-700 border-sky-600/25 dark:text-sky-300 dark:border-sky-400/25',
     dot: 'bg-sky-500 dark:bg-sky-400',
   },
   startup: {
-    pill: 'bg-amber-500/12 text-amber-800 border-amber-600/30 dark:text-amber-300 dark:border-amber-400/30',
+    pill: 'bg-amber-500/12 text-amber-800 border-amber-600/25 dark:text-amber-300 dark:border-amber-400/25',
     dot: 'bg-amber-500 dark:bg-amber-400',
   },
 };
@@ -28,11 +28,11 @@ const current = styles[ownership];
 ---
 
 <span
-  class={`inline-flex items-center gap-1.5 rounded-full border font-mono text-[11px] font-medium tracking-tight ${
-    compact ? 'px-2 py-0.5' : 'px-2.5 py-1'
+  class={`inline-flex items-center gap-1.5 rounded-full border text-[11px] font-medium tracking-tight ${
+    compact ? 'px-2.5 py-0.5' : 'px-3 py-1'
   } ${current.pill}`}
   title={meta.description}
 >
   <span class={`h-1.5 w-1.5 rounded-full ${current.dot}`} aria-hidden="true"></span>
-  <span>{meta.label}</span>
+  <span data-i18n={`own-${ownership}`}>{meta.label}</span>
 </span>

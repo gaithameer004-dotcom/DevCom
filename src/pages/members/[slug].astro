@@ -1,0 +1,343 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import { getProjectsForMember, UPDATE_TYPE_LABELS } from '../../lib/projects';
+import { getReadingTime } from '../../lib/readingTime';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const members = await getCollection('members');
+  return members.map((member) => ({
+    params: { slug: member.id },
+    props: { member },
+  }));
+}
+
+const { member } = Astro.props;
+const { data, id } = member;
+
+const [allMembers, allProjects, allUpdates] = await Promise.all([
+  getCollection('members'),
+  getCollection('projects'),
+  getCollection('updates', ({ data: u }) => !u.draft),
+]);
+
+const memberNames = new Map(allMembers.map((m) => [m.id, m.data.name]));
+const memberProjects = getProjectsForMember(allProjects, id);
+const memberUpdates = allUpdates
+  .filter((u) => u.data.authors.some((a) => a.id === id))
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+
+const initials = data.name
+  .split(' ')
+  .map((part) => part[0])
+  .slice(0, 2)
+  .join('');
+
+const linkLabels = [
+  { key: 'github', label: 'GitHub' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'website', label: 'Portfolio' },
+  { key: 'itchio', label: 'itch.io' },
+  { key: 'x', label: 'X' },
+] as const;
+
+const externalLinks = linkLabels.filter((l) => Boolean(data.links[l.key]));
+const hasDetailsSidebar =
+  data.education.length > 0 ||
+  data.languages.length > 0 ||
+  data.techStack.length > 0 ||
+  data.focusAreas.length > 0;
+---
+
+<BaseLayout
+  title={data.name}
+  description={data.shortBio ?? data.bio}
+>
+  <article class="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6">
+    <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-[var(--text-muted)]">
+      <a
+        href={withBase('/members/')}
+        data-i18n="member-back"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        ← All Members
+      </a>
+    </nav>
+
+    <header class="liquid-glass hero-stagger rounded-3xl p-6 sm:p-8">
+      <div style="--delay: 0ms" class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-4">
+          <div class="liquid-recess flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-mono text-lg font-bold text-[var(--accent)]">
+            {initials}
+          </div>
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-2xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+                {data.name}
+              </h1>
+              {data.handle && (
+                <span class="liquid-recess rounded-full px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+                  {data.handle}
+                </span>
+              )}
+            </div>
+            <p class="text-sm text-[var(--text-muted)] sm:text-base">
+              <span data-i18n={`member.${id}.role`}>{data.role}</span>
+              {data.location && (
+                <>
+                  <span> · </span>
+                  <span data-i18n={`member.${id}.location`}>{data.location}</span>
+                </>
+              )}
+              <span> · </span>
+              <span data-i18n="member-joined">Member since</span>{' '}
+              <span class="font-mono tabular-nums">{data.joinedYear}</span>
+            </p>
+          </div>
+        </div>
+
+        {(externalLinks.length > 0 || data.links.email) && (
+          <div class="flex flex-wrap gap-2">
+            {externalLinks.map((item) => (
+              <a
+                href={data.links[item.key]}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-press liquid-recess rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+              >
+                {item.label} ↗
+              </a>
+            ))}
+            {data.links.email && (
+              <a
+                href={`mailto:${data.links.email}`}
+                class="btn-press btn-accent rounded-full px-4 py-2 font-mono text-xs font-semibold"
+              >
+                Email ↗
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div class="min-w-0 space-y-8">
+        <section class="liquid-glass space-y-3 rounded-3xl p-6 sm:p-7">
+          <h2 data-i18n="member-about" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+            About
+          </h2>
+          <p
+            data-i18n={`member.${id}.bio`}
+            class="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base"
+          >
+            {data.bio}
+          </p>
+        </section>
+
+        {
+          data.story.length > 0 && (
+            <section class="liquid-glass space-y-3.5 rounded-3xl p-6 sm:p-7">
+              <h2 data-i18n="member-story" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+                My Story
+              </h2>
+              <div class="space-y-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                {data.story.map((paragraph, idx) => (
+                  <p data-i18n={`member.${id}.story.${idx}`}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          data.hobbies.length > 0 && (
+            <section class="liquid-glass space-y-4 rounded-3xl p-6 sm:p-7">
+              <h2 data-i18n="member-hobbies" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+                Hobbies &amp; Interests
+              </h2>
+              <div class="grid gap-3 sm:grid-cols-2">
+                {data.hobbies.map((hobby, idx) => (
+                  <div class="liquid-recess space-y-1 rounded-2xl p-4">
+                    <h3
+                      data-i18n={`member.${id}.hobby.${idx}.title`}
+                      class="text-sm font-semibold text-[var(--text)]"
+                    >
+                      {hobby.title}
+                    </h3>
+                    <p
+                      data-i18n={`member.${id}.hobby.${idx}.description`}
+                      class="text-xs leading-relaxed text-[var(--text-muted)]"
+                    >
+                      {hobby.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+
+      {
+        hasDetailsSidebar && (
+          <aside class="space-y-6">
+            {data.education.length > 0 && (
+              <div class="liquid-glass space-y-3.5 rounded-3xl p-6">
+                <h2 data-i18n="member-education" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+                  Education
+                </h2>
+                <ul class="space-y-3">
+                  {data.education.map((edu, idx) => (
+                    <li class="border-b border-[var(--border)] pb-3 text-xs last:border-b-0 last:pb-0">
+                      <p
+                        data-i18n={`member.${id}.edu.${idx}.degree`}
+                        class="font-semibold text-[var(--text)]"
+                      >
+                        {edu.degree}
+                      </p>
+                      <p class="mt-0.5 text-[var(--text-muted)]">
+                        <span data-i18n={`member.${id}.edu.${idx}.institution`}>{edu.institution}</span>
+                        {' · '}
+                        <span
+                          data-i18n={`member.${id}.edu.${idx}.period`}
+                          class="font-mono text-[11px]"
+                        >
+                          {edu.period}
+                        </span>
+                      </p>
+                      {edu.note && (
+                        <p
+                          data-i18n={`member.${id}.edu.${idx}.note`}
+                          class="mt-1 leading-relaxed text-[var(--text-muted)]"
+                        >
+                          {edu.note}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {data.languages.length > 0 && (
+              <div class="liquid-glass space-y-3 rounded-3xl p-6">
+                <h2 data-i18n="member-languages" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+                  Languages
+                </h2>
+                <ul class="space-y-2 text-xs">
+                  {data.languages.map((lang, idx) => (
+                    <li class="liquid-recess flex items-center justify-between rounded-xl px-3 py-2">
+                      <span
+                        data-i18n={`member.${id}.lang.${idx}.name`}
+                        class="font-medium text-[var(--text)]"
+                      >
+                        {lang.name}
+                      </span>
+                      <span
+                        data-i18n={`member.${id}.lang.${idx}.level`}
+                        class="font-mono text-[11px] text-[var(--text-muted)]"
+                      >
+                        {lang.level}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div class="liquid-glass space-y-3 rounded-3xl p-6">
+              <h2 data-i18n="member-focus" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+                Focus Areas
+              </h2>
+              <div class="flex flex-wrap gap-1.5">
+                {data.focusAreas.map((area) => (
+                  <span class="liquid-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                    {area}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {data.techStack.length > 0 && (
+              <div class="liquid-glass space-y-3 rounded-3xl p-6">
+                <h2 data-i18n="member-stack" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+                  Tech Stack
+                </h2>
+                <div class="flex flex-wrap gap-1.5">
+                  {data.techStack.map((tech) => (
+                    <span class="liquid-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      memberProjects.length > 0 && (
+        <section class="mt-12 space-y-5">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 data-i18n="member-projects" class="text-2xl font-semibold tracking-[-0.022em] text-[var(--text)]">
+              Projects
+            </h2>
+            <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+              {memberProjects.length}
+            </span>
+          </div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {memberProjects.map(({ project }) => (
+              <ProjectCard project={project} memberNames={memberNames} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      memberUpdates.length > 0 && (
+        <section class="mt-12 space-y-4">
+          <h2 data-i18n="member-updates" class="text-2xl font-semibold tracking-[-0.022em] text-[var(--text)]">
+            Updates &amp; Devlogs
+          </h2>
+          <div class="grid gap-4 md:grid-cols-2">
+            {memberUpdates.map((post) => (
+              <a
+                href={withBase(`/updates/${post.id}/`)}
+                class="liquid-glass liquid-glass-interactive flex flex-col justify-between gap-2 rounded-2xl p-5"
+              >
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+                    <span data-i18n={`type-${post.data.type}`} class="text-[var(--accent)]">
+                      {UPDATE_TYPE_LABELS[post.data.type]}
+                    </span>
+                    <span>·</span>
+                    <time datetime={post.data.publishedAt.toISOString()} class="tabular-nums">
+                      {post.data.publishedAt.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
+                    <span>·</span>
+                    <span>{getReadingTime(post.body ?? '')}</span>
+                  </div>
+                  <h3 class="text-base font-semibold text-[var(--text)]">{post.data.title}</h3>
+                  <p class="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                    {post.data.description}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

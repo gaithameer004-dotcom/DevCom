@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { withBase } from '../../lib/url';
 
@@ -10,16 +10,203 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const rawImageItems = items.filter(
+  (item): item is Extract<GalleryItem, { type: 'image' | 'gif' }> => item.type !== 'video'
+);
+const imageItems = await Promise.all(
+  rawImageItems.map(async (item) => {
+    const optimized = await getImage({ src: item.src, width: 1440 });
+    return {
+      ...item,
+      optimizedSrc: optimized.src,
+      optimizedWidth: optimized.attributes.width,
+      optimizedHeight: optimized.attributes.height,
+    };
+  })
+);
+const videoItems = items.filter(
+  (item): item is Extract<GalleryItem, { type: 'video' }> => item.type === 'video'
+);
 ---
 
 {
   items.length > 0 && (
     <section class="mt-10 space-y-4">
-      <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">Media &amp; Captures</h2>
-      <div class="grid gap-5">
-        {items.map((item) => (
-          <figure class="surface-card overflow-hidden rounded-2xl">
-            {item.type === 'video' ? (
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 data-i18n="project-media" class="text-xl font-semibold tracking-tight text-[var(--text)]">Media &amp; Captures</h2>
+        {imageItems.length > 1 && (
+          <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]" data-gallery-counter>
+            1 / {imageItems.length}
+          </span>
+        )}
+      </div>
+
+      {imageItems.length > 0 && (
+        <div class="space-y-3" data-gallery-root>
+          <div class="liquid-glass relative overflow-hidden rounded-3xl">
+            <button
+              type="button"
+              data-gallery-expand
+              class="group block w-full cursor-zoom-in text-left"
+              aria-label="Open full-size image viewer"
+            >
+              <img
+                data-gallery-stage
+                src={imageItems[0].optimizedSrc}
+                alt={imageItems[0].alt}
+                width={1200}
+                height={675}
+                class="gallery-stage-img aspect-video w-full object-cover"
+              />
+            </button>
+
+            {imageItems.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  data-gallery-prev
+                  aria-label="Previous image"
+                  class="btn-press liquid-chrome absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-gallery-next
+                  aria-label="Next image"
+                  class="btn-press liquid-chrome absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </>
+            )}
+
+            <div
+              data-gallery-caption
+              class={`border-t border-[var(--border)] px-5 py-3 text-xs text-[var(--text-muted)] ${
+                imageItems[0].caption ? '' : 'hidden'
+              }`}
+            >
+              {imageItems[0].caption ?? ''}
+            </div>
+          </div>
+
+          {imageItems.length > 1 && (
+            <div
+              class="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1"
+              role="tablist"
+              aria-label="Select screenshot"
+            >
+              {imageItems.map((item, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-gallery-thumb={idx}
+                  data-src={item.optimizedSrc}
+                  data-alt={item.alt}
+                  data-caption={item.caption ?? ''}
+                  class={`btn-press shrink-0 snap-start overflow-hidden rounded-xl border transition-opacity duration-150 ${
+                    idx === 0
+                      ? 'border-[var(--accent)] opacity-100 ring-2 ring-[var(--accent-soft)]'
+                      : 'border-[var(--border)] opacity-65 hover:opacity-100'
+                  }`}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    width={240}
+                    height={135}
+                    class="aspect-video h-16 w-28 object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Liquid Glass Lightbox with 1:1 Pointer Drag-to-Dismiss */}
+          <div
+            data-lightbox
+            data-open="false"
+            aria-hidden="true"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Image preview"
+            class="lightbox-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          >
+            <div
+              data-lightbox-panel
+              class="lightbox-panel liquid-chrome relative w-full max-w-5xl touch-none overflow-hidden rounded-3xl"
+            >
+              <div class="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+                <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]" data-lightbox-counter>
+                  1 / {imageItems.length}
+                </span>
+                <button
+                  type="button"
+                  data-lightbox-close
+                  aria-label="Close preview"
+                  class="btn-press liquid-recess inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text)]"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div class="relative bg-black/40">
+                <img
+                  data-lightbox-img
+                  src={imageItems[0].optimizedSrc}
+                  alt={imageItems[0].alt}
+                  class="max-h-[75dvh] w-full object-contain select-none"
+                  draggable="false"
+                />
+                {imageItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      data-lightbox-prev
+                      aria-label="Previous image"
+                      class="btn-press liquid-chrome absolute top-1/2 left-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                    >
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      data-lightbox-next
+                      aria-label="Next image"
+                      class="btn-press liquid-chrome absolute top-1/2 right-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                    >
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+              <p
+                data-lightbox-caption
+                class={`border-t border-[var(--border)] px-5 py-3 text-xs text-[var(--text-muted)] ${
+                  imageItems[0].caption ? '' : 'hidden'
+                }`}
+              >
+                {imageItems[0].caption ?? ''}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {videoItems.length > 0 && (
+        <div class="grid gap-5">
+          {videoItems.map((item) => (
+            <figure class="liquid-glass overflow-hidden rounded-3xl">
               <video
                 src={withBase(item.src)}
                 poster={item.poster?.src}
@@ -29,23 +216,211 @@ const { items } = Astro.props;
                 aria-label={item.alt}
                 class="aspect-video w-full bg-black object-cover"
               />
-            ) : (
-              <Image
-                src={item.src}
-                alt={item.alt}
-                width={1200}
-                height={675}
-                class="aspect-video w-full object-cover"
-              />
-            )}
-            {item.caption && (
-              <figcaption class="border-t border-[var(--border)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
-                {item.caption}
-              </figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
+              {item.caption && (
+                <figcaption class="border-t border-[var(--border)] px-5 py-3 text-xs text-[var(--text-muted)]">
+                  {item.caption}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
+    const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
+    const stageImg = root.querySelector<HTMLImageElement>('[data-gallery-stage]');
+    const captionEl = root.querySelector<HTMLElement>('[data-gallery-caption]');
+    const section = root.closest('section');
+    const counterEl = section?.querySelector<HTMLElement>('[data-gallery-counter]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
+    const expandBtn = root.querySelector<HTMLButtonElement>('[data-gallery-expand]');
+
+    const lightbox = root.querySelector<HTMLElement>('[data-lightbox]');
+    const panel = root.querySelector<HTMLElement>('[data-lightbox-panel]');
+    const lbImg = root.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const lbCaption = root.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const lbCounter = root.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const lbClose = root.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+    const lbPrev = root.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const lbNext = root.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+
+    const slides =
+      thumbs.length > 0
+        ? thumbs.map((btn) => ({
+            src: btn.dataset.src ?? '',
+            alt: btn.dataset.alt ?? '',
+            caption: btn.dataset.caption ?? '',
+          }))
+        : stageImg
+          ? [
+              {
+                src: stageImg.src,
+                alt: stageImg.alt,
+                caption: captionEl?.textContent?.trim() ?? '',
+              },
+            ]
+          : [];
+
+    if (slides.length === 0) return;
+
+    let current = 0;
+    let switchTimer: number | null = null;
+
+    function syncSlide(index: number, useBlurSeam = true) {
+      current = (index + slides.length) % slides.length;
+      const slide = slides[current];
+
+      if (stageImg) {
+        if (useBlurSeam) {
+          if (switchTimer) window.clearTimeout(switchTimer);
+          stageImg.classList.add('is-switching');
+          switchTimer = window.setTimeout(() => {
+            stageImg.src = slide.src;
+            stageImg.alt = slide.alt;
+            requestAnimationFrame(() => stageImg.classList.remove('is-switching'));
+          }, 90);
+        } else {
+          stageImg.src = slide.src;
+          stageImg.alt = slide.alt;
+        }
+      }
+
+      if (captionEl) {
+        captionEl.textContent = slide.caption;
+        captionEl.classList.toggle('hidden', !slide.caption);
+      }
+
+      if (counterEl) {
+        counterEl.textContent = `${current + 1} / ${slides.length}`;
+      }
+
+      if (lbImg) {
+        lbImg.src = slide.src;
+        lbImg.alt = slide.alt;
+      }
+      if (lbCaption) {
+        lbCaption.textContent = slide.caption;
+        lbCaption.classList.toggle('hidden', !slide.caption);
+      }
+      if (lbCounter) {
+        lbCounter.textContent = `${current + 1} / ${slides.length}`;
+      }
+
+      thumbs.forEach((btn, idx) => {
+        const active = idx === current;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('border-[var(--accent)]', active);
+        btn.classList.toggle('opacity-100', active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-[var(--accent-soft)]', active);
+        btn.classList.toggle('border-[var(--border)]', !active);
+        btn.classList.toggle('opacity-65', !active);
+      });
+    }
+
+    thumbs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => syncSlide(idx));
+    });
+    prevBtn?.addEventListener('click', () => syncSlide(current - 1));
+    nextBtn?.addEventListener('click', () => syncSlide(current + 1));
+    lbPrev?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      syncSlide(current - 1, false);
+    });
+    lbNext?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      syncSlide(current + 1, false);
+    });
+
+    function openLightbox() {
+      if (!lightbox || !panel) return;
+      panel.style.transform = '';
+      lightbox.dataset.open = 'true';
+      lightbox.setAttribute('aria-hidden', 'false');
+      lbClose?.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox || !panel) return;
+      lightbox.dataset.open = 'false';
+      lightbox.setAttribute('aria-hidden', 'true');
+      panel.style.transform = '';
+      expandBtn?.focus();
+    }
+
+    expandBtn?.addEventListener('click', openLightbox);
+    lbClose?.addEventListener('click', closeLightbox);
+
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox?.dataset.open !== 'true') return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') syncSlide(current - 1, false);
+      if (e.key === 'ArrowRight') syncSlide(current + 1, false);
+    });
+
+    // 1:1 Pointer Drag-to-Dismiss with Apple rubberband & release velocity
+    if (panel && lightbox) {
+      let dragging = false;
+      let startY = 0;
+      let lastY = 0;
+      let lastTime = 0;
+      let velocity = 0;
+
+      const rubberband = (overshoot: number, dim = 320, c = 0.55) =>
+        (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+
+      panel.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        dragging = true;
+        startY = e.clientY;
+        lastY = e.clientY;
+        lastTime = performance.now();
+        velocity = 0;
+        panel.setPointerCapture(e.pointerId);
+      });
+
+      panel.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTime);
+        velocity = (e.clientY - lastY) / dt;
+        lastY = e.clientY;
+        lastTime = now;
+
+        const rawDy = e.clientY - startY;
+        const dy = rawDy < 0 ? rubberband(rawDy) : rawDy;
+        panel.style.transform = `translate3d(0, ${dy}px, 0)`;
+      });
+
+      const endDrag = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        const rawDy = e.clientY - startY;
+        if (rawDy > 95 || velocity > 0.35) {
+          closeLightbox();
+          return;
+        }
+        panel.animate(
+          [
+            { transform: panel.style.transform || 'translate3d(0, 0, 0)' },
+            { transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+        );
+        panel.style.transform = '';
+      };
+
+      panel.addEventListener('pointerup', endDrag);
+      panel.addEventListener('pointercancel', endDrag);
+    }
+  });
+</script>

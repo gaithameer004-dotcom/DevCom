@@ -58,12 +58,21 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
 >
   <article class="mx-auto max-w-3xl px-4 pt-10 pb-14 sm:px-6">
     <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-[var(--text-muted)]">
-      <a href={withBase('/updates/')} class="hover:text-[var(--text)]">← All Updates</a>
+      <a
+        href={withBase('/updates/')}
+        data-i18n="updates-back"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        ← All Updates
+      </a>
     </nav>
 
-    <header class="space-y-4">
-      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
-        <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+    <header class="hero-stagger space-y-4">
+      <div style="--delay: 0ms" class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+        <span
+          data-i18n={`type-${data.type}`}
+          class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+        >
           {UPDATE_TYPE_LABELS[data.type]}
         </span>
         <time datetime={data.publishedAt.toISOString()} class="tabular-nums">
@@ -73,16 +82,18 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
         <span>{readingTime}</span>
       </div>
 
-      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl sm:leading-tight">
+      <h1
+        style="--delay: 0ms"
+        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl sm:leading-tight"
+      >
         {data.title}
       </h1>
 
-      <p class="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+      <p style="--delay: 65ms" class="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
         {data.description}
       </p>
 
-      <div class="flex flex-wrap items-center gap-2 pt-1 text-sm text-[var(--text-muted)]">
-        <span>By</span>
+      <div style="--delay: 110ms" class="flex flex-wrap items-center gap-2 pt-1 text-sm text-[var(--text-muted)]">
         {
           data.authors.map((authorRef, idx) => {
             const member = memberMap.get(authorRef.id);
@@ -90,8 +101,8 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
               <>
                 {idx > 0 && <span>&amp;</span>}
                 <a
-                  href={withBase(`/members/#${authorRef.id}`)}
-                  class="font-medium text-[var(--text)] hover:text-emerald-600 dark:hover:text-emerald-400"
+                  href={withBase(`/members/${authorRef.id}/`)}
+                  class="font-medium text-[var(--text)] transition-colors hover:text-[var(--accent)]"
                 >
                   {member?.data.name ?? authorRef.id}
                 </a>
@@ -106,17 +117,17 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
       relatedProject && (
         <a
           href={withBase(`/projects/${relatedProject.id}/`)}
-          class="surface-card surface-card-interactive mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+          class="liquid-glass liquid-glass-interactive mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
         >
           <div>
-            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            <span data-i18n="updates-related-project" class="text-[11px] font-medium text-[var(--text-muted)]">
               Related Project
             </span>
             <p class="font-semibold text-[var(--text)]">{relatedProject.data.title}</p>
           </div>
           <div class="flex items-center gap-3">
             <OwnershipBadge ownership={relatedProject.data.ownership} compact />
-            <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">View →</span>
+            <span data-i18n="updates-view" class="font-mono text-xs text-[var(--accent)]">View →</span>
           </div>
         </a>
       )
@@ -124,7 +135,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
 
     {
       data.coverImage && (
-        <div class="mt-8 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+        <div class="liquid-glass mt-8 overflow-hidden rounded-3xl">
           <Image
             src={data.coverImage}
             alt={data.coverAlt ?? data.title}
@@ -144,7 +155,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
       data.tags.length > 0 && (
         <div class="mt-8 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-6">
           {data.tags.map((tag) => (
-            <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+            <span class="liquid-recess rounded-lg px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
               #{tag}
             </span>
           ))}
@@ -166,9 +177,9 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
             {newerPost && (
               <a
                 href={withBase(`/updates/${newerPost.id}/`)}
-                class="surface-card surface-card-interactive block rounded-xl p-4"
+                class="liquid-glass liquid-glass-interactive block rounded-2xl p-4"
               >
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                <span data-i18n="updates-newer" class="font-mono text-[11px] text-[var(--text-muted)]">
                   ← Newer
                 </span>
                 <p class="mt-1 text-sm font-semibold text-[var(--text)]">{newerPost.data.title}</p>
@@ -179,9 +190,9 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
             {olderPost && (
               <a
                 href={withBase(`/updates/${olderPost.id}/`)}
-                class="surface-card surface-card-interactive block rounded-xl p-4 sm:text-right"
+                class="liquid-glass liquid-glass-interactive block rounded-2xl p-4 sm:text-right"
               >
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                <span data-i18n="updates-older" class="font-mono text-[11px] text-[var(--text-muted)]">
                   Older →
                 </span>
                 <p class="mt-1 text-sm font-semibold text-[var(--text)]">{olderPost.data.title}</p>

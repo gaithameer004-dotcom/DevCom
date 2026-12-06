@@ -1,8 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import OwnershipBadge from '../components/common/OwnershipBadge.astro';
-import { SITE } from '../config/site';
 import { getProjectsForMember } from '../lib/projects';
 import { withBase } from '../lib/url';
 
@@ -12,119 +10,85 @@ const [allMembers, allProjects] = await Promise.all([
 ]);
 
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
-
-const linkLabels = [
-  { key: 'github', label: 'GitHub' },
-  { key: 'linkedin', label: 'LinkedIn' },
-  { key: 'website', label: 'Portfolio' },
-  { key: 'itchio', label: 'itch.io' },
-  { key: 'x', label: 'X' },
-] as const;
 ---
 
 <BaseLayout
   title="Members"
   description="Meet the independent developers, game makers, and startup founders in Forgeline Collective."
 >
-  <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
-    <div class="max-w-3xl space-y-3">
-      <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
+    <div class="hero-stagger max-w-3xl space-y-3">
+      <p data-i18n="members-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
         Roster
       </p>
-      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+      <h1
+        style="--delay: 0ms"
+        data-i18n="members-title"
+        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+      >
         Meet the Builders
       </h1>
-      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
-        {SITE.independenceNote} Each card below shows what every member is building and links
-        directly to their personal profiles.
+      <p data-i18n="members-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
+        Independent developers, game makers, and builders. Open any profile for full bio,
+        background, and projects.
       </p>
     </div>
   </section>
 
   <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {
         sortedMembers.map((member) => {
           const { data, id } = member;
-          const memberProjects = getProjectsForMember(allProjects, id);
+          const projectCount = getProjectsForMember(allProjects, id).length;
           const initials = data.name
             .split(' ')
             .map((part) => part[0])
             .slice(0, 2)
             .join('');
-          const externalLinks = linkLabels.filter((l) => Boolean(data.links[l.key]));
+          const summary = data.shortBio ?? data.bio;
 
           return (
-            <article
+            <a
               id={id}
-              class="surface-card scroll-mt-24 flex flex-col justify-between gap-6 rounded-2xl p-6"
+              href={withBase(`/members/${id}/`)}
+              class="liquid-glass liquid-glass-interactive scroll-mt-24 flex flex-col justify-between gap-5 rounded-3xl p-6"
             >
-              <div class="space-y-4">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-center gap-3.5">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                      {initials}
-                    </div>
-                    <div>
-                      <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
-                        {data.name}
-                      </h2>
-                      <p class="text-sm text-[var(--text-muted)]">{data.role}</p>
-                    </div>
+              <div class="space-y-3.5">
+                <div class="flex items-center gap-3.5">
+                  <div class="liquid-recess flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-mono text-sm font-bold text-[var(--accent)]">
+                    {initials}
                   </div>
-                  {data.handle && (
-                    <span class="font-mono text-xs text-[var(--text-muted)]">{data.handle}</span>
-                  )}
+                  <div class="min-w-0">
+                    <h2 class="truncate text-lg font-semibold tracking-tight text-[var(--text)]">
+                      {data.name}
+                    </h2>
+                    <p
+                      data-i18n={`member.${id}.role`}
+                      class="truncate text-xs text-[var(--text-muted)]"
+                    >
+                      {data.role}
+                    </p>
+                  </div>
                 </div>
 
-                <div class="flex flex-wrap gap-1.5">
-                  {data.focusAreas.map((area) => (
-                    <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {area}
-                    </span>
-                  ))}
-                </div>
-
-                <p class="text-sm leading-relaxed text-[var(--text-muted)]">{data.bio}</p>
-
-                <div class="space-y-2.5 border-t border-[var(--border)] pt-4">
-                  <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                    Active Projects ({memberProjects.length})
-                  </h3>
-                  <ul class="space-y-2">
-                    {memberProjects.map(({ project, role }) => (
-                      <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 px-3 py-2">
-                        <div class="min-w-0">
-                          <a
-                            href={withBase(`/projects/${project.id}/`)}
-                            class="text-sm font-medium text-[var(--text)] hover:text-emerald-600 dark:hover:text-emerald-400"
-                          >
-                            {project.data.title}
-                          </a>
-                          <p class="text-xs text-[var(--text-muted)]">{role}</p>
-                        </div>
-                        <OwnershipBadge ownership={project.data.ownership} compact />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p
+                  data-i18n={data.shortBio ? `member.${id}.shortBio` : `member.${id}.bio`}
+                  class="line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]"
+                >
+                  {summary}
+                </p>
               </div>
 
-              {externalLinks.length > 0 && (
-                <div class="flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
-                  {externalLinks.map((item) => (
-                    <a
-                      href={data.links[item.key]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="btn-press rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 font-mono text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
-                    >
-                      {item.label} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
-            </article>
+              <div class="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs">
+                <span class="font-mono tabular-nums text-[var(--text-muted)]">
+                  {projectCount} {projectCount === 1 ? 'project' : 'projects'}
+                </span>
+                <span data-i18n="member-view-profile" class="font-mono font-medium text-[var(--accent)]">
+                  View profile →
+                </span>
+              </div>
+            </a>
           );
         })
       }
