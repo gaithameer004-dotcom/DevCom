@@ -18,11 +18,11 @@ const memberNames = new Map(allMembers.map((m) => [m.id, m.data.name]));
 const projectTitles = new Map(allProjects.map((p) => [p.id, p.data.title]));
 
 const typeOptions = [
-  { value: 'all', label: 'All Updates' },
-  { value: 'devlog', label: UPDATE_TYPE_LABELS.devlog },
-  { value: 'launch', label: UPDATE_TYPE_LABELS.launch },
-  { value: 'technical', label: UPDATE_TYPE_LABELS.technical },
-  { value: 'milestone', label: UPDATE_TYPE_LABELS.milestone },
+  { value: 'all', label: 'All Updates', i18n: 'updates-all' },
+  { value: 'devlog', label: UPDATE_TYPE_LABELS.devlog, i18n: 'type-devlog' },
+  { value: 'launch', label: UPDATE_TYPE_LABELS.launch, i18n: 'type-launch' },
+  { value: 'technical', label: UPDATE_TYPE_LABELS.technical, i18n: 'type-technical' },
+  { value: 'milestone', label: UPDATE_TYPE_LABELS.milestone, i18n: 'type-milestone' },
 ];
 ---
 
@@ -30,45 +30,63 @@ const typeOptions = [
   title="Updates & Devlogs"
   description="Short milestone posts, launch announcements, and technical breakdowns from Forgeline Collective."
 >
-  <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="max-w-2xl space-y-3">
-        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+      <div class="hero-stagger max-w-2xl space-y-3">
+        <p data-i18n="updates-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
           Devlog Archive
         </p>
-        <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+        <h1
+          style="--delay: 0ms"
+          data-i18n="updates-title"
+          class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+        >
           Updates &amp; Devlogs
         </h1>
-        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+        <p data-i18n="updates-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
           Short build logs, postmortems, and launch notes published on permanent shareable URLs.
         </p>
       </div>
 
       <a
         href={withBase('/rss.xml')}
-        class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+        class="btn-press liquid-glass liquid-glass-interactive inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
       >
-        RSS Feed ↗
+        <span data-i18n="footer-rss">RSS Feed</span>
+        <span class="ml-1">↗</span>
       </a>
     </div>
 
-    <div class="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter updates by type">
-      {
-        typeOptions.map((opt) => (
-          <button
-            type="button"
-            data-update-filter={opt.value}
-            aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-            class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
-              opt.value === 'all'
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))
-      }
+    <div class="mt-8">
+      <div
+        data-update-track
+        class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+        role="group"
+        aria-label="Filter updates by type"
+      >
+        <span
+          data-update-indicator
+          aria-hidden="true"
+          class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+        ></span>
+        {
+          typeOptions.map((opt) => (
+            <button
+              type="button"
+              data-update-filter={opt.value}
+              data-i18n={opt.i18n}
+              aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+              class={`btn-press relative z-10 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                opt.value === 'all'
+                  ? 'text-[var(--text)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))
+        }
+      </div>
     </div>
   </section>
 
@@ -83,7 +101,8 @@ const typeOptions = [
 
     <p
       id="updates-empty"
-      class="surface-card mt-5 hidden rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]"
+      data-i18n="updates-empty"
+      class="liquid-glass mt-5 hidden rounded-3xl p-8 text-center text-sm text-[var(--text-muted)]"
     >
       No posts published under this category yet.
     </p>
@@ -94,38 +113,72 @@ const typeOptions = [
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-update-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-update-card]'));
   const emptyEl = document.getElementById('updates-empty');
+  const indicator = document.querySelector<HTMLElement>('[data-update-indicator]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const indicatorTransition = reduceMotion
+    ? 'opacity 140ms ease'
+    : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1), width 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms ease';
 
-  const ACTIVE = [
-    'border-emerald-500/40',
-    'bg-emerald-500/15',
-    'text-emerald-700',
-    'dark:text-emerald-300',
-  ];
-  const INACTIVE = [
-    'border-[var(--border)]',
-    'bg-[var(--surface)]',
-    'text-[var(--text-muted)]',
-  ];
+  function moveIndicator(target: HTMLElement | undefined, immediate: boolean) {
+    if (!indicator || !target) return;
+    indicator.style.transition = immediate ? 'none' : indicatorTransition;
+    indicator.style.width = `${target.offsetWidth}px`;
+    indicator.style.height = `${target.offsetHeight}px`;
+    indicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop - 4}px, 0)`;
+    indicator.style.opacity = '1';
+    if (immediate) {
+      void indicator.offsetWidth;
+      indicator.style.transition = indicatorTransition;
+    }
+  }
+
+  moveIndicator(buttons[0], true);
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const selected = btn.dataset.updateFilter || 'all';
       let visible = 0;
+      const newlyShown: HTMLElement[] = [];
 
       cards.forEach((card) => {
+        const wasHidden = card.classList.contains('hidden');
         const show = selected === 'all' || card.dataset.type === selected;
         card.classList.toggle('hidden', !show);
-        if (show) visible += 1;
+        if (show) {
+          visible += 1;
+          if (wasHidden) newlyShown.push(card);
+        }
       });
 
+      if (!reduceMotion && newlyShown.length > 0) {
+        newlyShown.forEach((card) => {
+          card.animate(
+            [
+              { opacity: 0.4, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ],
+            { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+          );
+        });
+      }
+
       emptyEl?.classList.toggle('hidden', visible > 0);
+      moveIndicator(btn, false);
 
       buttons.forEach((b) => {
         const active = b === btn;
         b.setAttribute('aria-pressed', String(active));
-        b.classList.remove(...ACTIVE, ...INACTIVE);
-        b.classList.add(...(active ? ACTIVE : INACTIVE));
+        b.classList.toggle('text-[var(--text)]', active);
+        b.classList.toggle('text-[var(--text-muted)]', !active);
       });
     });
   });
+
+  const realign = () => {
+    const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+    moveIndicator(active, true);
+  };
+
+  window.addEventListener('resize', realign, { passive: true });
+  window.addEventListener('devcom:langchange', realign);
 </script>

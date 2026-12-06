@@ -19,7 +19,7 @@ const memberNames = new Map(sortedMembers.map((m) => [m.id, m.data.name]));
 
 const featuredProjects = sortProjects(allProjects)
   .filter((p) => p.data.featured)
-  .slice(0, 4);
+  .slice(0, 6);
 
 const latestUpdate = [...allUpdates].sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
@@ -27,36 +27,28 @@ const latestUpdate = [...allUpdates].sort(
 ---
 
 <BaseLayout description={SITE.tagline}>
-  <section class="mx-auto max-w-6xl px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-    <div class="max-w-3xl space-y-6">
-      <div
-        class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
+  <section class="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
+    <div class="hero-stagger max-w-3xl space-y-6">
+      <h1
+        style="--delay: 0ms"
+        data-i18n="hero-tagline"
+        class="text-4xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-6xl sm:leading-[1.06]"
       >
-        <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-        <span>Independent Software &amp; Game Collective</span>
-      </div>
-
-      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.1]">
         {SITE.tagline}
       </h1>
 
-      <p
-        class="rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-3 text-sm leading-relaxed text-[var(--text-muted)]"
-      >
-        <strong class="font-semibold text-[var(--text)]">Transparent ownership:</strong>
-        {' '}{SITE.independenceNote}
-      </p>
-
-      <div class="flex flex-wrap items-center gap-3 pt-1">
+      <div style="--delay: 90ms" class="flex flex-wrap items-center gap-3 pt-1">
         <a
           href={withBase('/projects/')}
-          class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+          data-i18n="hero-cta-projects"
+          class="btn-press btn-accent inline-flex items-center rounded-full px-6 py-2.5 text-sm font-semibold"
         >
           Explore Projects →
         </a>
         <a
           href={withBase('/contact/')}
-          class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+          data-i18n="hero-cta-contact"
+          class="btn-press liquid-glass liquid-glass-interactive inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium text-[var(--text)]"
         >
           Collaborate or Connect
         </a>
@@ -64,19 +56,23 @@ const latestUpdate = [...allUpdates].sort(
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <p data-i18n="sec-selected" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
           Selected Work
         </p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+        <h2
+          data-i18n="sec-featured-projects"
+          class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
+        >
           Featured Projects
         </h2>
       </div>
       <a
         href={withBase('/projects/')}
-        class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+        data-i18n="sec-view-all-projects"
+        class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
       >
         View all {allProjects.length} projects →
       </a>
@@ -89,26 +85,30 @@ const latestUpdate = [...allUpdates].sort(
 
   {
     latestUpdate && (
-      <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <p data-i18n="sec-from-lab" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
               From the Lab
             </p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+            <h2
+              data-i18n="sec-latest-update"
+              class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
+            >
               Latest Devlog &amp; Update
             </h2>
           </div>
           <a
             href={withBase('/updates/')}
-            class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+            data-i18n="sec-all-updates"
+            class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
           >
             All updates →
           </a>
         </div>
 
-        <article class="surface-card surface-card-interactive overflow-hidden rounded-2xl">
-          <div class="grid md:grid-cols-[320px_1fr]">
+        <article class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl">
+          <div class="grid md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
             {latestUpdate.data.coverImage && (
               <a
                 href={withBase(`/updates/${latestUpdate.id}/`)}
@@ -119,14 +119,17 @@ const latestUpdate = [...allUpdates].sort(
                   alt={latestUpdate.data.coverAlt ?? latestUpdate.data.title}
                   width={640}
                   height={360}
-                  class="aspect-video h-full w-full object-cover"
+                  class="media-zoom aspect-video h-full w-full object-cover"
                 />
               </a>
             )}
-            <div class="flex flex-col justify-between gap-4 p-6">
+            <div class="flex min-w-0 flex-col justify-between gap-4 p-6 sm:p-7">
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
-                  <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+                  <span
+                    data-i18n={`type-${latestUpdate.data.type}`}
+                    class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+                  >
                     {UPDATE_TYPE_LABELS[latestUpdate.data.type]}
                   </span>
                   <time datetime={latestUpdate.data.publishedAt.toISOString()} class="tabular-nums">
@@ -142,7 +145,7 @@ const latestUpdate = [...allUpdates].sort(
                 <h3 class="text-xl font-semibold tracking-tight text-[var(--text)]">
                   <a
                     href={withBase(`/updates/${latestUpdate.id}/`)}
-                    class="hover:text-emerald-600 dark:hover:text-emerald-400"
+                    class="transition-colors duration-150 hover:text-[var(--accent)]"
                   >
                     {latestUpdate.data.title}
                   </a>
@@ -153,14 +156,14 @@ const latestUpdate = [...allUpdates].sort(
               </div>
               <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                 <span>
-                  By{' '}
                   {latestUpdate.data.authors
                     .map((a) => memberNames.get(a.id) ?? a.id)
                     .join(', ')}
                 </span>
                 <a
                   href={withBase(`/updates/${latestUpdate.id}/`)}
-                  class="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                  data-i18n="updates-read"
+                  class="btn-press font-mono font-medium text-[var(--accent)] hover:underline"
                 >
                   Read post →
                 </a>
@@ -172,25 +175,29 @@ const latestUpdate = [...allUpdates].sort(
     )
   }
 
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <p data-i18n="sec-guild" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
           The Guild
         </p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
+        <h2
+          data-i18n="sec-builders"
+          class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
+        >
           Independent Builders
         </h2>
       </div>
       <a
         href={withBase('/members/')}
-        class="font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+        data-i18n="sec-full-profiles"
+        class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
       >
         Full member profiles →
       </a>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         sortedMembers.map((member) => {
           const initials = member.data.name
@@ -200,27 +207,28 @@ const latestUpdate = [...allUpdates].sort(
             .join('');
           return (
             <a
-              href={withBase(`/members/#${member.id}`)}
-              class="surface-card surface-card-interactive flex flex-col gap-3 rounded-2xl p-5"
+              href={withBase(`/members/${member.id}/`)}
+              class="liquid-glass liquid-glass-interactive flex items-center justify-between gap-3 rounded-3xl p-5"
             >
-              <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div class="flex min-w-0 items-center gap-3.5">
+                <div class="liquid-recess flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-mono text-xs font-bold text-[var(--accent)]">
                   {initials}
                 </div>
                 <div class="min-w-0">
                   <h3 class="truncate text-sm font-semibold text-[var(--text)]">
                     {member.data.name}
                   </h3>
-                  <p class="truncate text-xs text-[var(--text-muted)]">{member.data.role}</p>
+                  <p
+                    data-i18n={`member.${member.id}.role`}
+                    class="truncate text-xs text-[var(--text-muted)]"
+                  >
+                    {member.data.role}
+                  </p>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                {member.data.focusAreas.slice(0, 2).map((area) => (
-                  <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                    {area}
-                  </span>
-                ))}
-              </div>
+              <span class="shrink-0 font-mono text-xs text-[var(--accent)]" aria-hidden="true">
+                →
+              </span>
             </a>
           );
         })
@@ -228,15 +236,15 @@ const latestUpdate = [...allUpdates].sort(
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+  <section data-reveal class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
     <div
-      class="surface-card flex flex-col justify-between gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-8"
+      class="liquid-glass flex flex-col justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8"
     >
       <div class="max-w-xl space-y-1.5">
-        <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+        <h2 data-i18n="cta-title" class="text-xl font-semibold tracking-tight text-[var(--text)]">
           Building something or hosting an event?
         </h2>
-        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+        <p data-i18n="cta-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
           We love meeting conference organizers, external artists and audio partners, and developers
           shipping independent work.
         </p>
@@ -244,13 +252,14 @@ const latestUpdate = [...allUpdates].sort(
       <div class="flex flex-wrap gap-3">
         <a
           href={`mailto:${SITE.email}`}
-          class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+          class="btn-press liquid-recess inline-flex items-center rounded-full px-5 py-2.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
         >
           {SITE.email}
         </a>
         <a
           href={withBase('/contact/')}
-          class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+          data-i18n="cta-contact-btn"
+          class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold"
         >
           Contact Us
         </a>

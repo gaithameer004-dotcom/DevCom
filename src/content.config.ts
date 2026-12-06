@@ -8,11 +8,41 @@ const members = defineCollection({
       name: z.string(),
       handle: z.string().optional(),
       role: z.string(),
+      location: z.string().optional(),
       focusAreas: z.array(z.string()).min(1),
+      shortBio: z.string().optional(),
       bio: z.string(),
+      story: z.array(z.string()).default([]),
+      hobbies: z
+        .array(
+          z.object({
+            title: z.string(),
+            description: z.string(),
+          })
+        )
+        .default([]),
       avatar: image().optional(),
       joinedYear: z.number().int(),
       order: z.number().int().default(99),
+      education: z
+        .array(
+          z.object({
+            degree: z.string(),
+            institution: z.string(),
+            period: z.string(),
+            note: z.string().optional(),
+          })
+        )
+        .default([]),
+      languages: z
+        .array(
+          z.object({
+            name: z.string(),
+            level: z.string(),
+          })
+        )
+        .default([]),
+      techStack: z.array(z.string()).default([]),
       links: z
         .object({
           github: z.string().url().optional(),
@@ -83,6 +113,7 @@ const projects = defineCollection({
       links: z
         .object({
           live: z.string().url().optional(),
+          telegram: z.string().url().optional(),
           github: z.string().url().optional(),
           itchio: z.string().url().optional(),
           appStore: z.string().url().optional(),

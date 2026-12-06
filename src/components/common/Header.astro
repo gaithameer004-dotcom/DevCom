@@ -13,42 +13,74 @@ function isActive(href: string): boolean {
   if (href === '/') return currentPath === target;
   return currentPath === target || currentPath.startsWith(target);
 }
+
+const navI18nKeys: Record<string, string> = {
+  '/projects/': 'nav-projects',
+  '/members/': 'nav-members',
+  '/updates/': 'nav-updates',
+  '/contact/': 'nav-contact',
+};
+
+const langs = [
+  { code: 'en', label: 'EN' },
+  { code: 'ru', label: 'RU' },
+  { code: 'tr', label: 'TR' },
+] as const;
 ---
 
 <header
-  class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md"
+  class="sticky top-0 z-40 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-6"
 >
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-20 bg-gradient-to-b from-[var(--bg)] via-[var(--bg)]/75 to-transparent"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="liquid-chrome relative mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3.5 sm:px-5"
+  >
     <a
       href={withBase('/')}
-      class="flex items-center gap-2.5 font-semibold tracking-tight text-[var(--text)]"
+      class="btn-press flex items-center gap-2.5 rounded-xl px-1.5 py-1 font-semibold tracking-tight text-[var(--text)]"
     >
       <img
         src={withBase('/favicon.svg')}
         alt=""
         width="28"
         height="28"
-        class="h-7 w-7 rounded-md"
+        class="h-7 w-7 rounded-lg shadow-xs"
       />
       <span>{SITE.shortName}</span>
       <span
-        class="hidden rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] sm:inline-block"
+        class="liquid-recess hidden rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--text-muted)] sm:inline-block"
       >
         Lab
       </span>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+    <nav
+      data-nav-track
+      class="relative hidden items-center gap-1 rounded-xl p-1 md:flex"
+      aria-label="Primary navigation"
+    >
+      <span
+        data-nav-indicator
+        aria-hidden="true"
+        class="liquid-recess pointer-events-none absolute top-1 left-0 h-[calc(100%-0.5rem)] rounded-lg opacity-0"
+      ></span>
       {
         SITE.nav.map((item) => {
           const active = isActive(item.href);
           return (
             <a
               href={withBase(item.href)}
-              class={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              data-nav-item
+              data-active={active ? 'true' : 'false'}
+              data-i18n={navI18nKeys[item.href]}
+              class={`btn-press relative z-10 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
                 active
-                  ? 'bg-[var(--surface-muted)] text-[var(--text)]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-muted)]/60 hover:text-[var(--text)]'
+                  ? 'text-[var(--text)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
               aria-current={active ? 'page' : undefined}
             >
@@ -60,10 +92,33 @@ function isActive(href: string): boolean {
     </nav>
 
     <div class="flex items-center gap-2">
+      <div
+        class="liquid-recess hidden items-center gap-0.5 rounded-xl p-0.5 sm:inline-flex"
+        role="group"
+        aria-label="Select language"
+      >
+        {
+          langs.map((l) => (
+            <button
+              type="button"
+              data-lang-btn={l.code}
+              aria-pressed={l.code === 'en' ? 'true' : 'false'}
+              class={`btn-press rounded-[10px] px-2 py-1 font-mono text-[11px] font-medium transition-colors duration-150 ${
+                l.code === 'en'
+                  ? 'bg-[var(--surface-elevated)] text-[var(--text)] shadow-xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              {l.label}
+            </button>
+          ))
+        }
+      </div>
+
       <button
         type="button"
         data-theme-toggle
-        class="btn-press inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+        class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
         aria-label="Toggle color theme"
         title="Toggle light/dark theme"
       >
@@ -99,7 +154,7 @@ function isActive(href: string): boolean {
       <button
         type="button"
         id="mobile-menu-btn"
-        class="btn-press inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] md:hidden"
+        class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] md:hidden"
         aria-expanded="false"
         aria-controls="mobile-nav"
         aria-label="Open navigation menu"
@@ -117,40 +172,76 @@ function isActive(href: string): boolean {
         </svg>
       </button>
     </div>
-  </div>
 
-  <nav
-    id="mobile-nav"
-    class="hidden border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:hidden"
-    aria-label="Mobile navigation"
-  >
-    <div class="flex flex-col gap-1">
-      {
-        SITE.nav.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <a
-              href={withBase(item.href)}
-              class={`rounded-lg px-3 py-2 text-sm font-medium ${
-                active
-                  ? 'bg-[var(--surface-muted)] text-[var(--text)]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-muted)]/60 hover:text-[var(--text)]'
-              }`}
-              aria-current={active ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          );
-        })
-      }
-    </div>
-  </nav>
+    <nav
+      id="mobile-nav"
+      data-open="false"
+      aria-hidden="true"
+      class="mobile-sheet liquid-chrome absolute top-[calc(100%+0.5rem)] right-0 left-0 rounded-2xl p-2 md:hidden"
+      aria-label="Mobile navigation"
+    >
+      <div class="flex flex-col gap-1">
+        {
+          SITE.nav.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <a
+                href={withBase(item.href)}
+                class={`btn-press flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                  active
+                    ? 'liquid-recess text-[var(--text)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span data-i18n={navI18nKeys[item.href]}>{item.label}</span>
+                {active && (
+                  <span
+                    class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+                    aria-hidden="true"
+                  ></span>
+                )}
+              </a>
+            );
+          })
+        }
+
+        <div
+          class="mt-1 flex items-center justify-between border-t border-[var(--border)] px-2 pt-2 pb-1 sm:hidden"
+        >
+          <span class="font-mono text-xs text-[var(--text-muted)]">Lang</span>
+          <div class="liquid-recess inline-flex items-center gap-0.5 rounded-xl p-0.5" role="group" aria-label="Select language">
+            {
+              langs.map((l) => (
+                <button
+                  type="button"
+                  data-lang-btn={l.code}
+                  aria-pressed={l.code === 'en' ? 'true' : 'false'}
+                  class={`btn-press rounded-[10px] px-2.5 py-1 font-mono text-xs font-medium transition-colors duration-150 ${
+                    l.code === 'en'
+                      ? 'bg-[var(--surface-elevated)] text-[var(--text)] shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
 </header>
 
 <script>
   const themeBtn = document.querySelector('[data-theme-toggle]');
   themeBtn?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#07090e' : '#f3f5f9');
+    }
     try {
       localStorage.setItem('forgeline-theme', isDark ? 'dark' : 'light');
     } catch {
@@ -160,10 +251,91 @@ function isActive(href: string): boolean {
 
   const menuBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
-  menuBtn?.addEventListener('click', () => {
-    if (!mobileNav) return;
-    const isOpen = !mobileNav.classList.contains('hidden');
-    mobileNav.classList.toggle('hidden', isOpen);
-    menuBtn.setAttribute('aria-expanded', String(!isOpen));
+
+  function setMobileMenu(open: boolean) {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.dataset.open = String(open);
+    mobileNav.setAttribute('aria-hidden', String(!open));
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  menuBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = mobileNav?.dataset.open === 'true';
+    setMobileMenu(!isOpen);
   });
+
+  document.addEventListener('click', (e) => {
+    if (mobileNav?.dataset.open !== 'true') return;
+    const target = e.target as Node | null;
+    if (target && !mobileNav.contains(target) && !menuBtn?.contains(target)) {
+      setMobileMenu(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileNav?.dataset.open === 'true') {
+      setMobileMenu(false);
+      menuBtn?.focus();
+    }
+  });
+
+  // Sliding Liquid Glass indicator inside primary nav (exact width + translate3d)
+  const navTrack = document.querySelector<HTMLElement>('[data-nav-track]');
+  const navIndicator = document.querySelector<HTMLElement>('[data-nav-indicator]');
+  const navItems = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-item]'));
+  const activeNavItem = navItems.find((el) => el.dataset.active === 'true') ?? null;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const indicatorTransition = reduceMotion
+    ? 'opacity 150ms ease'
+    : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1), width 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease';
+
+  let currentHoveredOrFocused: HTMLElement | null = activeNavItem;
+
+  function moveNavIndicator(target: HTMLElement | null, immediate = false) {
+    if (!navTrack || !navIndicator) return;
+    currentHoveredOrFocused = target;
+    if (!target) {
+      navIndicator.style.opacity = '0';
+      return;
+    }
+    navIndicator.style.transition = immediate ? 'none' : indicatorTransition;
+    navIndicator.style.width = `${target.offsetWidth}px`;
+    navIndicator.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+    navIndicator.style.opacity = '1';
+    if (immediate) {
+      void navIndicator.offsetWidth;
+      navIndicator.style.transition = indicatorTransition;
+    }
+  }
+
+  if (navTrack && navIndicator) {
+    moveNavIndicator(activeNavItem, true);
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover) {
+      navItems.forEach((item) => {
+        item.addEventListener('pointerenter', () => moveNavIndicator(item));
+      });
+      navTrack.addEventListener('pointerleave', () => moveNavIndicator(activeNavItem));
+    }
+
+    navItems.forEach((item) => {
+      item.addEventListener('focus', () => moveNavIndicator(item));
+      item.addEventListener('blur', () => {
+        requestAnimationFrame(() => {
+          if (!navTrack.contains(document.activeElement)) {
+            moveNavIndicator(activeNavItem);
+          }
+        });
+      });
+    });
+
+    window.addEventListener('resize', () => moveNavIndicator(currentHoveredOrFocused, true), {
+      passive: true,
+    });
+    window.addEventListener('devcom:langchange', () =>
+      moveNavIndicator(currentHoveredOrFocused, true)
+    );
+  }
 </script>

@@ -13,17 +13,17 @@ const sortedProjects = sortProjects(allProjects);
 const memberNames = new Map(allMembers.map((m) => [m.id, m.data.name]));
 
 const categoryOptions = [
-  { value: 'all', label: 'All Categories' },
-  { value: 'games', label: CATEGORY_LABELS.games },
-  { value: 'apps', label: CATEGORY_LABELS.apps },
-  { value: 'web-ai', label: CATEGORY_LABELS['web-ai'] },
+  { value: 'all', label: 'All Categories', i18n: 'filter-all-cat' },
+  { value: 'games', label: CATEGORY_LABELS.games, i18n: 'cat-games' },
+  { value: 'apps', label: CATEGORY_LABELS.apps, i18n: 'cat-apps' },
+  { value: 'web-ai', label: CATEGORY_LABELS['web-ai'], i18n: 'cat-web-ai' },
 ];
 
 const ownershipOptions = [
-  { value: 'all', label: 'All Ownership' },
-  { value: 'collective', label: OWNERSHIP_META.collective.label },
-  { value: 'member', label: OWNERSHIP_META.member.label },
-  { value: 'startup', label: OWNERSHIP_META.startup.label },
+  { value: 'all', label: 'All Ownership', i18n: 'filter-all-own' },
+  { value: 'collective', label: OWNERSHIP_META.collective.label, i18n: 'own-collective' },
+  { value: 'member', label: OWNERSHIP_META.member.label, i18n: 'own-member' },
+  { value: 'startup', label: OWNERSHIP_META.startup.label, i18n: 'own-startup' },
 ];
 ---
 
@@ -31,75 +31,102 @@ const ownershipOptions = [
   title="Projects"
   description="Browse apps, indie games, and web/AI platforms built by Forgeline Collective members and collaborators, with clear ownership credits."
 >
-  <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
-    <div class="max-w-2xl space-y-3">
-      <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
+    <div class="hero-stagger max-w-2xl space-y-3">
+      <p data-i18n="projects-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
         Portfolio Archive
       </p>
-      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+      <h1
+        style="--delay: 0ms"
+        data-i18n="projects-title"
+        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+      >
         Projects &amp; Releases
       </h1>
-      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+      <p data-i18n="projects-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
         Filter by discipline or ownership. Solo apps, games, and startups remain 100% owned by
         their creators; collective tags mark shared builds.
       </p>
     </div>
 
-    <div class="surface-card mt-8 space-y-4 rounded-2xl p-4 sm:p-5">
+    <div class="liquid-glass mt-8 space-y-4 rounded-3xl p-4 sm:p-5">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
-          <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-            Category:
-          </span>
-          {
-            categoryOptions.map((opt) => (
-              <button
-                type="button"
-                data-filter-category={opt.value}
-                aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-                class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
-                  opt.value === 'all'
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))
-          }
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="filter-category" class="mr-1 text-xs font-medium text-[var(--text-muted)]">Category</span>
+          <div
+            data-seg-track="category"
+            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            role="group"
+            aria-label="Filter by category"
+          >
+            <span
+              data-seg-indicator="category"
+              aria-hidden="true"
+              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+            ></span>
+            {
+              categoryOptions.map((opt) => (
+                <button
+                  type="button"
+                  data-filter-category={opt.value}
+                  data-i18n={opt.i18n}
+                  aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    opt.value === 'all'
+                      ? 'text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))
+            }
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by ownership">
-          <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-            Ownership:
-          </span>
-          {
-            ownershipOptions.map((opt) => (
-              <button
-                type="button"
-                data-filter-ownership={opt.value}
-                aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-                class={`btn-press rounded-lg border px-3 py-1.5 font-mono text-xs font-medium ${
-                  opt.value === 'all'
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))
-          }
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="filter-ownership" class="mr-1 text-xs font-medium text-[var(--text-muted)]">Ownership</span>
+          <div
+            data-seg-track="ownership"
+            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            role="group"
+            aria-label="Filter by ownership"
+          >
+            <span
+              data-seg-indicator="ownership"
+              aria-hidden="true"
+              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+            ></span>
+            {
+              ownershipOptions.map((opt) => (
+                <button
+                  type="button"
+                  data-filter-ownership={opt.value}
+                  data-i18n={opt.i18n}
+                  aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    opt.value === 'all'
+                      ? 'text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))
+            }
+          </div>
         </div>
       </div>
 
       <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
         <span id="projects-count" class="font-mono tabular-nums">
-          Showing {sortedProjects.length} of {sortedProjects.length} projects
+          {sortedProjects.length} / {sortedProjects.length}
         </span>
         <button
           type="button"
           id="reset-filters-btn"
-          class="hidden font-mono text-xs text-emerald-600 hover:underline dark:text-emerald-400"
+          data-i18n="projects-reset"
+          class="btn-press hidden font-mono text-xs font-medium text-[var(--accent)] hover:underline"
         >
           Reset filters
         </button>
@@ -114,18 +141,19 @@ const ownershipOptions = [
 
     <div
       id="projects-empty"
-      class="surface-card mt-6 hidden rounded-2xl p-10 text-center"
+      class="liquid-glass mt-6 hidden rounded-3xl p-10 text-center"
     >
-      <p class="text-base font-medium text-[var(--text)]">
+      <p data-i18n="projects-empty-title" class="text-base font-medium text-[var(--text)]">
         No projects match that category and ownership combination.
       </p>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">
+      <p data-i18n="projects-empty-sub" class="mt-1 text-sm text-[var(--text-muted)]">
         Try clearing one of the filters to see more work.
       </p>
       <button
         type="button"
         id="empty-reset-btn"
-        class="btn-press mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+        data-i18n="projects-show-all"
+        class="btn-press btn-accent mt-4 rounded-full px-5 py-2 text-sm font-semibold"
       >
         Show all projects
       </button>
@@ -141,55 +169,93 @@ const ownershipOptions = [
   const ownButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-filter-ownership]')
   );
+  const catIndicator = document.querySelector<HTMLElement>('[data-seg-indicator="category"]');
+  const ownIndicator = document.querySelector<HTMLElement>('[data-seg-indicator="ownership"]');
   const countEl = document.getElementById('projects-count');
   const emptyEl = document.getElementById('projects-empty');
   const resetBtn = document.getElementById('reset-filters-btn');
   const emptyResetBtn = document.getElementById('empty-reset-btn');
-
-  const ACTIVE_CLASSES = [
-    'border-emerald-500/40',
-    'bg-emerald-500/15',
-    'text-emerald-700',
-    'dark:text-emerald-300',
-  ];
-  const INACTIVE_CLASSES = [
-    'border-[var(--border)]',
-    'bg-[var(--surface-muted)]',
-    'text-[var(--text-muted)]',
-  ];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const indicatorTransition = reduceMotion
+    ? 'opacity 140ms ease'
+    : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1), width 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms ease';
 
   const params = new URLSearchParams(window.location.search);
   let activeCategory = params.get('category') || 'all';
   let activeOwnership = params.get('ownership') || 'all';
 
-  function syncButtonStyles(buttons: HTMLButtonElement[], attr: 'filterCategory' | 'filterOwnership', current: string) {
+  function positionSegmentedIndicator(
+    indicator: HTMLElement | null,
+    activeBtn: HTMLElement | undefined,
+    immediate: boolean
+  ) {
+    if (!indicator || !activeBtn) return;
+    indicator.style.transition = immediate ? 'none' : indicatorTransition;
+    indicator.style.width = `${activeBtn.offsetWidth}px`;
+    indicator.style.height = `${activeBtn.offsetHeight}px`;
+    indicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop - 4}px, 0)`;
+    indicator.style.opacity = '1';
+    if (immediate) {
+      void indicator.offsetWidth;
+      indicator.style.transition = indicatorTransition;
+    }
+  }
+
+  function syncButtonStyles(
+    buttons: HTMLButtonElement[],
+    attr: 'filterCategory' | 'filterOwnership',
+    current: string,
+    indicator: HTMLElement | null,
+    immediate: boolean
+  ) {
+    let matched: HTMLButtonElement | undefined;
     buttons.forEach((btn) => {
       const isMatch = btn.dataset[attr] === current;
       btn.setAttribute('aria-pressed', String(isMatch));
-      btn.classList.remove(...ACTIVE_CLASSES, ...INACTIVE_CLASSES);
-      btn.classList.add(...(isMatch ? ACTIVE_CLASSES : INACTIVE_CLASSES));
+      btn.classList.toggle('text-[var(--text)]', isMatch);
+      btn.classList.toggle('text-[var(--text-muted)]', !isMatch);
+      if (isMatch) matched = btn;
     });
+    positionSegmentedIndicator(indicator, matched ?? buttons[0], immediate);
   }
 
-  function applyFilters(updateUrl = true) {
+  function applyFilters(updateUrl = true, animateCards = true) {
     let visibleCount = 0;
+    const newlyShown: HTMLElement[] = [];
+
     cards.forEach((card) => {
+      const wasHidden = card.classList.contains('hidden');
       const matchCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
       const matchOwnership = activeOwnership === 'all' || card.dataset.ownership === activeOwnership;
       const show = matchCategory && matchOwnership;
       card.classList.toggle('hidden', !show);
-      if (show) visibleCount += 1;
+      if (show) {
+        visibleCount += 1;
+        if (wasHidden) newlyShown.push(card);
+      }
     });
 
+    if (animateCards && !reduceMotion && newlyShown.length > 0) {
+      newlyShown.forEach((card) => {
+        card.animate(
+          [
+            { opacity: 0.4, transform: 'translateY(6px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+        );
+      });
+    }
+
     if (countEl) {
-      countEl.textContent = `Showing ${visibleCount} of ${cards.length} projects`;
+      countEl.textContent = `${visibleCount} / ${cards.length}`;
     }
     emptyEl?.classList.toggle('hidden', visibleCount > 0);
     const hasFilter = activeCategory !== 'all' || activeOwnership !== 'all';
     resetBtn?.classList.toggle('hidden', !hasFilter);
 
-    syncButtonStyles(catButtons, 'filterCategory', activeCategory);
-    syncButtonStyles(ownButtons, 'filterOwnership', activeOwnership);
+    syncButtonStyles(catButtons, 'filterCategory', activeCategory, catIndicator, !animateCards);
+    syncButtonStyles(ownButtons, 'filterOwnership', activeOwnership, ownIndicator, !animateCards);
 
     if (updateUrl) {
       const nextParams = new URLSearchParams();
@@ -204,25 +270,33 @@ const ownershipOptions = [
   catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.filterCategory || 'all';
-      applyFilters();
+      applyFilters(true, true);
     });
   });
 
   ownButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeOwnership = btn.dataset.filterOwnership || 'all';
-      applyFilters();
+      applyFilters(true, true);
     });
   });
 
   const resetAll = () => {
     activeCategory = 'all';
     activeOwnership = 'all';
-    applyFilters();
+    applyFilters(true, true);
   };
 
   resetBtn?.addEventListener('click', resetAll);
   emptyResetBtn?.addEventListener('click', resetAll);
 
-  applyFilters(false);
+  const realignAll = () => {
+    syncButtonStyles(catButtons, 'filterCategory', activeCategory, catIndicator, true);
+    syncButtonStyles(ownButtons, 'filterOwnership', activeOwnership, ownIndicator, true);
+  };
+
+  window.addEventListener('resize', realignAll, { passive: true });
+  window.addEventListener('devcom:langchange', realignAll);
+
+  applyFilters(false, false);
 </script>

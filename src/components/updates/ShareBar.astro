@@ -12,10 +12,10 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
 ---
 
 <div
-  class="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+  class="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
   aria-label="Share this post"
 >
-  <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+  <span data-i18n="share-label" class="text-xs font-medium tracking-tight text-[var(--text-muted)]">
     Share update
   </span>
 
@@ -23,16 +23,16 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
     <button
       type="button"
       data-copy-url={url}
-      class="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+      class="btn-press liquid-recess inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
     >
-      <span data-copy-label>Copy link</span>
+      <span data-copy-label data-i18n="share-copy">Copy link</span>
     </button>
 
     <a
       href={linkedinHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="btn-press inline-flex items-center rounded-lg border border-[var(--border)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+      class="btn-press liquid-recess inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
     >
       LinkedIn ↗
     </a>
@@ -41,7 +41,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
       href={xHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="btn-press inline-flex items-center rounded-lg border border-[var(--border)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+      class="btn-press liquid-recess inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
     >
       X / Twitter ↗
     </a>
@@ -56,7 +56,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
       if (!targetUrl || !label) return;
       try {
         await navigator.clipboard.writeText(targetUrl);
-        label.textContent = 'Copied!';
+        label.textContent = 'Copied';
         setTimeout(() => {
           label.textContent = 'Copy link';
         }, 1800);

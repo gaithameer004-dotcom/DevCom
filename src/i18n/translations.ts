@@ -1,0 +1,403 @@
+export type Lang = 'en' | 'ru' | 'tr';
+
+export const SUPPORTED_LANGS: Lang[] = ['en', 'ru', 'tr'];
+
+export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  ru: {
+    'nav-projects': 'Проекты',
+    'nav-members': 'Участники',
+    'nav-updates': 'Обновления',
+    'nav-contact': 'Контакты',
+    'skip-content': 'Перейти к содержимому',
+
+    'footer-explore': 'Разделы',
+    'footer-elsewhere': 'Ссылки',
+    'footer-rss': 'RSS-лента',
+    'footer-copy': 'Создано независимыми разработчиками.',
+    'footer-hosted': 'Статический сайт · GitHub Pages',
+    'footer-note':
+      'Мы — объединение независимых разработчиков, а не единая компания. Каждый участник сохраняет 100% прав на свои проекты и стартапы.',
+
+    'hero-tagline':
+      'Независимое объединение разработчиков и создателей игр: мы делаем приложения, игры и веб-платформы.',
+    'hero-cta-projects': 'Смотреть проекты →',
+    'hero-cta-contact': 'Сотрудничество и контакты',
+    'sec-selected': 'Избранное',
+    'sec-featured-projects': 'Ключевые проекты',
+    'sec-view-all-projects': 'Смотреть все проекты →',
+    'sec-from-lab': 'Из лаборатории',
+    'sec-latest-update': 'Последний девлог',
+    'sec-all-updates': 'Все обновления →',
+    'sec-guild': 'Команда',
+    'sec-builders': 'Участники коллектива',
+    'sec-full-profiles': 'Все профили →',
+    'cta-title': 'Создаёте проект или организуете событие?',
+    'cta-body':
+      'Мы всегда рады знакомству с организаторами конференций, художниками, звукорежиссёрами и независимыми разработчиками.',
+    'cta-contact-btn': 'Связаться',
+
+    'projects-eyebrow': 'Архив портфолио',
+    'projects-title': 'Проекты и релизы',
+    'projects-subtitle':
+      'Фильтруйте по направлению или формату владения. Личные приложения, игры и стартапы полностью принадлежат их авторам.',
+    'filter-category': 'Категория',
+    'filter-ownership': 'Владение',
+    'filter-all-cat': 'Все категории',
+    'filter-all-own': 'Все форматы',
+    'cat-games': 'Игры',
+    'cat-apps': 'Приложения',
+    'cat-web-ai': 'Веб и ИИ',
+    'own-collective': 'Общий проект',
+    'own-member': 'Проект участника',
+    'own-startup': 'Стартап',
+    'status-active': 'Активный',
+    'status-shipped': 'Выпущен',
+    'status-in-development': 'В разработке',
+    'status-archived': 'В архиве',
+    'projects-reset': 'Сбросить фильтры',
+    'projects-empty-title': 'Нет проектов, подходящих под выбранную комбинацию фильтров.',
+    'projects-empty-sub': 'Попробуйте сбросить один из фильтров, чтобы увидеть больше работ.',
+    'projects-show-all': 'Показать все проекты',
+    'card-details': 'Подробнее →',
+
+    'project-ownership-label': 'Владение:',
+    'project-contributors': 'Участники коллектива',
+    'project-external': 'Внешние соавторы',
+    'project-partner': 'Партнёр',
+    'project-tech-stack': 'Стек технологий',
+    'project-related-updates': 'Связанные девлоги и обновления',
+    'project-media': 'Медиа и скриншоты',
+    'project-link-live': 'Демо / Сайт',
+    'project-link-telegram': 'Telegram Mini App',
+    'project-link-github': 'GitHub',
+    'project-link-itchio': 'itch.io',
+    'project-link-appStore': 'App Store',
+    'project-link-playStore': 'Google Play',
+    'project-link-website': 'Веб-сайт',
+    'project-link-video': 'Видео',
+
+    'members-eyebrow': 'Участники',
+    'members-title': 'Познакомьтесь с командой',
+    'members-subtitle':
+      'Независимые разработчики и создатели игр. Откройте профиль любого участника, чтобы увидеть подробную биографию и проекты.',
+    'member-view-profile': 'Открыть профиль →',
+    'member-back': '← Все участники',
+    'member-about': 'О себе',
+    'member-story': 'Моя история',
+    'member-focus': 'Направления',
+    'member-stack': 'Технологии',
+    'member-education': 'Образование',
+    'member-languages': 'Языки',
+    'member-hobbies': 'Хобби и интересы',
+    'member-projects': 'Проекты',
+    'member-updates': 'Обновления и девлоги',
+    'member-links': 'Ссылки',
+    'member-joined': 'В команде с',
+
+    'updates-eyebrow': 'Архив девлогов',
+    'updates-title': 'Обновления и девлоги',
+    'updates-subtitle': 'Короткие заметки о разработке, постмортемы и анонсы релизов.',
+    'updates-all': 'Все записи',
+    'updates-empty': 'В этой категории пока нет публикаций.',
+    'type-devlog': 'Девлог',
+    'type-launch': 'Релиз',
+    'type-technical': 'Техническая',
+    'type-milestone': 'Веха',
+    'updates-read': 'Читать →',
+    'updates-back': '← Все обновления',
+    'updates-related-project': 'Связанный проект',
+    'updates-view': 'Открыть →',
+    'updates-newer': '← Новее',
+    'updates-older': 'Старее →',
+    'share-label': 'Поделиться',
+    'share-copy': 'Копировать ссылку',
+    'share-copied': 'Скопировано',
+
+    'contact-eyebrow': 'Связь',
+    'contact-title': 'Связаться с нами',
+    'contact-subtitle-prefix': 'Напишите на общую почту коллектива или свяжитесь с участниками напрямую на странице',
+    'contact-subtitle-link': 'Участники',
+    'contact-email-label': 'Общая почта коллектива',
+    'contact-email-desc':
+      'Подходит для запросов о конференциях, презентациях и совместных проектах.',
+    'contact-send-email': 'Написать письмо ↗',
+    'contact-copy-email': 'Копировать адрес',
+    'contact-copied': 'Скопировано',
+    'contact-socials-label': 'Организация и соцсети',
+    'contact-socials-desc': 'Следите за релизами, девлогами и открытыми репозиториями.',
+    'contact-aud-1-title': 'Организаторам событий и конференций',
+    'contact-aud-1-body':
+      'Ищете инди-стенды для игр, технические доклады или демо проектов? Мы привезём играбельные билды и практические разборы.',
+    'contact-aud-2-title': 'Внешним соавторам',
+    'contact-aud-2-body':
+      'Звукорежиссёры, 2D/3D-художники, сценаристы и инженеры — мы регулярно работаем вместе с прозрачным указанием авторства.',
+    'contact-aud-3-title': 'Независимым разработчикам',
+    'contact-aud-3-body':
+      'Создаёте свои игры, приложения или инструменты и ищете спокойное сообщество для обмена опытом? Напишите нам.',
+
+    'notfound-title': 'Страница не найдена.',
+    'notfound-body':
+      'Возможно, ссылка устарела или в адресе опечатка. Перейдите в один из основных разделов ниже.',
+    'notfound-home': 'На главную',
+    'notfound-projects': 'Смотреть проекты',
+    'notfound-updates': 'Читать обновления',
+
+    // Islam Elmurzaev localized profile & projects (from ~/Codes/portfolio)
+    'member.islam-elmurzaev.role': 'Full-Stack, мобильный и игровой разработчик',
+    'member.islam-elmurzaev.location': 'Стамбул, Турция',
+    'member.islam-elmurzaev.shortBio':
+      'Создаёт инструменты для сохранения языков, веб-платформы и игры на Godot.',
+    'member.islam-elmurzaev.bio':
+      'Я разработчик, увлечённый созданием значимых вещей — от инструментов для сохранения языков до интерактивных игр и современных веб-сайтов. Мне нравится весь спектр разработки: проектирование интерфейсов, написание бэкенд-логики и выпуск готовых продуктов. Когда я не программирую, я изучаю новые технологии и ищу способы объединить культуру с технологиями.',
+    'member.islam-elmurzaev.story.0':
+      'Я родился и вырос в Урус-Мартане, небольшом городе в Чечне. В школьные годы полностью сосредоточился на образовании, начал изучать английский язык и решил учиться за границей. Тогда же мой интерес к технологиям вышел на новый уровень — я изучал устройство систем и самостоятельно учил языки программирования.',
+    'member.islam-elmurzaev.story.1':
+      'В старших классах я готовился стать архитектором, так как мой отец — архитектор, и даже сделал множество 3D-проектов и рисунков. Однако в самый последний момент передумал и поступил на компьютерную инженерию.',
+    'member.islam-elmurzaev.story.2':
+      'В 2022 году я переехал в Стамбул и поступил на бакалавриат в Стамбульский университет Бейкент, где изучил C, C++, C#, Java, Assembly и SQL и окончил обучение с GPA 3.51. Помимо учёбы и кода, увлёкся фотографией в Adobe Lightroom и монтажом в CapCut, а с 2025 года регулярно занимаюсь силовыми тренировками.',
+    'member.islam-elmurzaev.edu.0.degree': 'Магистратура, Машинная инженерия',
+    'member.islam-elmurzaev.edu.0.institution': 'Стамбульский университет Бейкент',
+    'member.islam-elmurzaev.edu.0.period': 'В процессе',
+    'member.islam-elmurzaev.edu.1.degree': 'Бакалавриат, Компьютерная инженерия',
+    'member.islam-elmurzaev.edu.1.institution': 'Стамбульский университет Бейкент',
+    'member.islam-elmurzaev.edu.1.period': '2022 – 2026',
+    'member.islam-elmurzaev.edu.1.note': 'Окончил с GPA 3.51.',
+    'member.islam-elmurzaev.edu.2.degree': 'Аттестат о среднем образовании',
+    'member.islam-elmurzaev.edu.2.institution': 'МБОУ Гимназия №5, Россия',
+    'member.islam-elmurzaev.edu.2.note':
+      'Окончил с отличием. Звание «Ученик года» (2021), победитель региональных олимпиад по английскому языку.',
+    'member.islam-elmurzaev.lang.0.name': 'Русский',
+    'member.islam-elmurzaev.lang.0.level': 'Родной',
+    'member.islam-elmurzaev.lang.1.name': 'Чеченский',
+    'member.islam-elmurzaev.lang.1.level': 'Родной',
+    'member.islam-elmurzaev.lang.2.name': 'Английский',
+    'member.islam-elmurzaev.lang.2.level': 'C1 (Продвинутый)',
+    'member.islam-elmurzaev.lang.3.name': 'Турецкий',
+    'member.islam-elmurzaev.lang.3.level': 'B1–B2 (Средний)',
+    'member.islam-elmurzaev.hobby.0.title': 'Фотография и монтаж видео',
+    'member.islam-elmurzaev.hobby.0.description':
+      'Снимаю фото и редактирую видео в Lightroom и CapCut, постоянно оттачивая навык.',
+    'member.islam-elmurzaev.hobby.1.title': 'Научпоп и лекции',
+    'member.islam-elmurzaev.hobby.1.description':
+      'Увлекаюсь нейробиологией, биологией, физикой и инженерией — люблю книги и лекции о том, как устроен мир.',
+    'member.islam-elmurzaev.hobby.2.title': 'Тренажёрный зал',
+    'member.islam-elmurzaev.hobby.2.description':
+      'Регулярные силовые тренировки стали важной частью повседневной рутины.',
+    'member.islam-elmurzaev.hobby.3.title': 'Исследование и картирование',
+    'member.islam-elmurzaev.hobby.3.description':
+      'Люблю гулять по новым местам и добавлять локации, фото и детали на Google Карты.',
+    'member.islam-elmurzaev.hobby.4.title': 'Систематизация',
+    'member.islam-elmurzaev.hobby.4.description':
+      'Приводить в порядок файлы, рабочие пространства и физические вещи.',
+
+    'project.noxciyn-zajnicuo.tagline':
+      'Краудсорсинговая платформа перевода книг на чеченский язык с двуязычным ридером и голосованием.',
+    'project.nenanmott.tagline':
+      'Офлайн-приложение для изучения чеченского языка с SRS, конвертером кириллицы/латиницы и TTS.',
+    'project.roadcafe.tagline':
+      'Игра про придорожное кафе на Godot с заказами клиентов, raycast-взаимодействиями и апгрейдами.',
+    'project.ikies-tr.tagline':
+      'Адаптивный корпоративный сайт для İkies Elektronik, созданный во время инженерной стажировки.',
+    'project.bulat-architect.tagline':
+      'Минималистичное архитектурное портфолио, созданное для архитектора Булата Эльмурзаева.',
+  },
+  tr: {
+    'nav-projects': 'Projeler',
+    'nav-members': 'Üyeler',
+    'nav-updates': 'Güncellemeler',
+    'nav-contact': 'İletişim',
+    'skip-content': 'İçeriğe atla',
+
+    'footer-explore': 'Keşfet',
+    'footer-elsewhere': 'Bağlantılar',
+    'footer-rss': 'RSS Akışı',
+    'footer-copy': 'Bağımsız geliştiriciler tarafından üretildi.',
+    'footer-hosted': 'Statik site · GitHub Pages',
+    'footer-note':
+      'Tek bir şirket değil, bağımsız geliştiricilerden oluşan bir kolektifiz. Her üye bireysel projelerinin ve girişimlerinin %100 mülkiyetini elinde tutar.',
+
+    'hero-tagline':
+      'Uygulamalar, oyunlar ve web platformları geliştiren bağımsız geliştirici ve oyun yapımcısı kolektifi.',
+    'hero-cta-projects': 'Projeleri İncele →',
+    'hero-cta-contact': 'İş Birliği veya İletişim',
+    'sec-selected': 'Seçili Çalışmalar',
+    'sec-featured-projects': 'Öne Çıkan Projeler',
+    'sec-view-all-projects': 'Tüm projeleri gör →',
+    'sec-from-lab': 'Laboratuvardan',
+    'sec-latest-update': 'Son Geliştirici Günlüğü',
+    'sec-all-updates': 'Tüm güncellemeler →',
+    'sec-guild': 'Ekip',
+    'sec-builders': 'Bağımsız Geliştiriciler',
+    'sec-full-profiles': 'Tüm üye profilleri →',
+    'cta-title': 'Bir şey mi geliştiriyorsunuz veya etkinlik mi düzenliyorsunuz?',
+    'cta-body':
+      'Konferans organizatörleri, sanatçılar, ses tasarımcıları ve bağımsız işler çıkaran geliştiricilerle tanışmaktan mutluluk duyarız.',
+    'cta-contact-btn': 'İletişime Geç',
+
+    'projects-eyebrow': 'Portföy Arşivi',
+    'projects-title': 'Projeler ve Sürümler',
+    'projects-subtitle':
+      'Disipline veya mülkiyete göre filtreleyin. Bireysel uygulamalar, oyunlar ve girişimler %100 yaratıcılarına aittir.',
+    'filter-category': 'Kategori',
+    'filter-ownership': 'Mülkiyet',
+    'filter-all-cat': 'Tüm Kategoriler',
+    'filter-all-own': 'Tüm Mülkiyetler',
+    'cat-games': 'Oyunlar',
+    'cat-apps': 'Uygulamalar',
+    'cat-web-ai': 'Web ve Yapay Zeka',
+    'own-collective': 'Kolektif Proje',
+    'own-member': 'Üye Projesi',
+    'own-startup': 'Ortak Girişim / Startup',
+    'status-active': 'Aktif',
+    'status-shipped': 'Yayında',
+    'status-in-development': 'Geliştiriliyor',
+    'status-archived': 'Arşivlendi',
+    'projects-reset': 'Filtreleri sıfırla',
+    'projects-empty-title': 'Bu kategori ve mülkiyet kombinasyonuyla eşleşen proje yok.',
+    'projects-empty-sub': 'Daha fazla çalışma görmek için filtrelerden birini temizleyin.',
+    'projects-show-all': 'Tüm projeleri göster',
+    'card-details': 'Detaylar →',
+
+    'project-ownership-label': 'Mülkiyet:',
+    'project-contributors': 'Kolektif Katkıcılar',
+    'project-external': 'Harici İş Ortakları',
+    'project-partner': 'Ortak',
+    'project-tech-stack': 'Teknoloji Yığını',
+    'project-related-updates': 'İlgili Geliştirici Günlükleri',
+    'project-media': 'Medya ve Görüntüler',
+    'project-link-live': 'Canlı Demo',
+    'project-link-telegram': 'Telegram Mini App',
+    'project-link-github': 'GitHub',
+    'project-link-itchio': 'itch.io',
+    'project-link-appStore': 'App Store',
+    'project-link-playStore': 'Google Play',
+    'project-link-website': 'Web Sitesi',
+    'project-link-video': 'Video',
+
+    'members-eyebrow': 'Kadro',
+    'members-title': 'Geliştiricilerle Tanışın',
+    'members-subtitle':
+      'Bağımsız geliştiriciler ve oyun yapımcıları. Tam biyografi, geçmiş ve projeler için herhangi bir profili açın.',
+    'member-view-profile': 'Profili gör →',
+    'member-back': '← Tüm Üyeler',
+    'member-about': 'Hakkında',
+    'member-story': 'Hikayem',
+    'member-focus': 'Odak Alanları',
+    'member-stack': 'Kullanılan Teknolojiler',
+    'member-education': 'Eğitim',
+    'member-languages': 'Diller',
+    'member-hobbies': 'Hobiler ve İlgi Alanları',
+    'member-projects': 'Projeler',
+    'member-updates': 'Güncellemeler ve Günlükler',
+    'member-links': 'Bağlantılar',
+    'member-joined': 'Katılım yılı',
+
+    'updates-eyebrow': 'Günlük Arşivi',
+    'updates-title': 'Güncellemeler ve Günlükler',
+    'updates-subtitle': 'Kalıcı bağlantılarla yayınlanan kısa geliştirme notları, incelemeler ve duyurular.',
+    'updates-all': 'Tüm Güncellemeler',
+    'updates-empty': 'Bu kategoride henüz yayınlanmış bir yazı yok.',
+    'type-devlog': 'Geliştirici Günlüğü',
+    'type-launch': 'Lansman',
+    'type-technical': 'Teknik',
+    'type-milestone': 'Dönüm Noktası',
+    'updates-read': 'Yazıyı oku →',
+    'updates-back': '← Tüm Güncellemeler',
+    'updates-related-project': 'İlgili Proje',
+    'updates-view': 'Gör →',
+    'updates-newer': '← Daha Yeni',
+    'updates-older': 'Daha Eski →',
+    'share-label': 'Paylaş',
+    'share-copy': 'Bağlantıyı kopyala',
+    'share-copied': 'Kopyalandı',
+
+    'contact-eyebrow': 'İletişim',
+    'contact-title': 'İletişime Geçin',
+    'contact-subtitle-prefix': 'Ortak kolektif e-postamız üzerinden ulaşın veya doğrudan geliştiricilerle bağlantı kurun:',
+    'contact-subtitle-link': 'Üyeler sayfası',
+    'contact-email-label': 'Ortak Kolektif E-postası',
+    'contact-email-desc':
+      'Konferans başvuruları, basın/tanıtım paketleri ve çoklu iş birlikleri için idealdir.',
+    'contact-send-email': 'E-posta Gönder ↗',
+    'contact-copy-email': 'Adresi kopyala',
+    'contact-copied': 'Kopyalandı',
+    'contact-socials-label': 'Organizasyon ve Sosyal Ağlar',
+    'contact-socials-desc':
+      'Lansman duyurularımızı, geliştirici günlüklerimizi ve açık kaynak depolarımızı takip edin.',
+    'contact-aud-1-title': 'Etkinlik ve Konferans Organizatörleri',
+    'contact-aud-1-body':
+      'Bağımsız oyun stantları, teknik konuşmalar veya proje demoları mı arıyorsunuz? Oynanabilir sürümler ve mühendislik deneyimleriyle geliyoruz.',
+    'contact-aud-2-title': 'Harici İş Ortakları',
+    'contact-aud-2-body':
+      'Ses tasarımcıları, 2D/3D sanatçılar, yazarlar ve uzman mühendisler — üye projelerinde şeffaf isim kredisiyle düzenli olarak iş birliği yapıyoruz.',
+    'contact-aud-3-title': 'Bağımsız Geliştirici Dostlara',
+    'contact-aud-3-body':
+      'Kendi oyunlarınızı, uygulamalarınızı veya araçlarınızı geliştiriyor ve geri bildirim paylaşabileceğiniz samimi bir topluluk mu arıyorsunuz? Merhaba deyin.',
+
+    'notfound-title': 'Bu sayfa bulunamadı.',
+    'notfound-body':
+      'Bağlantı taşınmış veya hatalı yazılmış olabilir. Aşağıdaki ana bölümlere dönebilirsiniz.',
+    'notfound-home': 'Ana Sayfaya Dön',
+    'notfound-projects': 'Projeleri İncele',
+    'notfound-updates': 'Güncellemeleri Oku',
+
+    // Islam Elmurzaev localized profile & projects (from ~/Codes/portfolio)
+    'member.islam-elmurzaev.role': 'Full-Stack, Mobil ve Oyun Geliştirici',
+    'member.islam-elmurzaev.location': 'İstanbul, Türkiye',
+    'member.islam-elmurzaev.shortBio':
+      'Dil koruma uygulamaları, full-stack web platformları ve Godot oyunları geliştiriyor.',
+    'member.islam-elmurzaev.bio':
+      'Dil koruma araçlarından interaktif oyunlara ve modern web sitelerine kadar anlamlı şeyler inşa etme konusunda tutkulu bir geliştiriciyim. Geliştirmenin tüm aşamalarından keyif alıyorum: arayüz tasarlamak, arka uç mantığı yazmak ve cilalanmış ürünler yayınlamak. Kod yazmadığım zamanlarda yeni teknolojiler keşfediyor ve kültür ile teknolojiyi birleştirmenin yollarını arıyorum.',
+    'member.islam-elmurzaev.story.0':
+      'Çeçenistan’ın küçük bir kasabası olan Urus-Martan’da doğup büyüdüm. Okul yıllarımda kendimi tamamen eğitime adadım, ortaokulda İngilizce öğrenmeye başladım ve yurtdışında okumaya karar verdim. Teknolojiye olan ilgim de o dönem yeni bir seviyeye çıktı; sistemlerin nasıl çalıştığını araştırıp kendi kendime programlama dilleri öğrendim.',
+    'member.islam-elmurzaev.story.1':
+      'Lisede babam gibi mimar olmaya hazırlanmaya başladım ve o dönemde birçok 3D proje ve çizim ürettim. Ancak son anda fikrimi değiştirip Bilgisayar Mühendisliği’ne yöneldim.',
+    'member.islam-elmurzaev.story.2':
+      '2022’de İstanbul’a taşınıp İstanbul Beykent Üniversitesi’nde lisans eğitimime başladım; C, C++, C#, Java, Assembly ve SQL öğrenip 3.51 ortalama ile mezun oldum. Kodlamanın yanında Adobe Lightroom ile fotoğrafçılık ve CapCut ile video kurgu üzerine çalıştım; 2025’te ise düzenli güç antrenmanına başladım.',
+    'member.islam-elmurzaev.edu.0.degree': 'Makine Mühendisliği Yüksek Lisans',
+    'member.islam-elmurzaev.edu.0.institution': 'İstanbul Beykent Üniversitesi',
+    'member.islam-elmurzaev.edu.0.period': 'Devam Ediyor',
+    'member.islam-elmurzaev.edu.1.degree': 'Bilgisayar Mühendisliği Lisans',
+    'member.islam-elmurzaev.edu.1.institution': 'İstanbul Beykent Üniversitesi',
+    'member.islam-elmurzaev.edu.1.period': '2022 – 2026',
+    'member.islam-elmurzaev.edu.1.note': '3.51 ortalama ile mezun oldu.',
+    'member.islam-elmurzaev.edu.2.degree': 'Lise Diploması',
+    'member.islam-elmurzaev.edu.2.institution': 'MBOU Gymnasium N5, Rusya',
+    'member.islam-elmurzaev.edu.2.note':
+      'Mükemmel notlarla mezun oldu. "Yılın Öğrencisi" (2021) seçildi ve bölgesel İngilizce olimpiyatlarında dereceler kazandı.',
+    'member.islam-elmurzaev.lang.0.name': 'Rusça',
+    'member.islam-elmurzaev.lang.0.level': 'Anadil',
+    'member.islam-elmurzaev.lang.1.name': 'Çeçence',
+    'member.islam-elmurzaev.lang.1.level': 'Anadil',
+    'member.islam-elmurzaev.lang.2.name': 'İngilizce',
+    'member.islam-elmurzaev.lang.2.level': 'C1 (İleri)',
+    'member.islam-elmurzaev.lang.3.name': 'Türkçe',
+    'member.islam-elmurzaev.lang.3.level': 'B1–B2 (Orta)',
+    'member.islam-elmurzaev.hobby.0.title': 'Fotoğraf ve Video Düzenleme',
+    'member.islam-elmurzaev.hobby.0.description':
+      'Zanaatta daha iyi olmak için Lightroom ve CapCut ile fotoğraf ve video düzenliyorum.',
+    'member.islam-elmurzaev.hobby.1.title': 'Pop-Bilim ve Dersler',
+    'member.islam-elmurzaev.hobby.1.description':
+      'Nörobiyoloji, biyoloji, fizik ve mühendislik konularında kitaplar ve dersler takip etmeyi seviyorum.',
+    'member.islam-elmurzaev.hobby.2.title': 'Spor Salonu',
+    'member.islam-elmurzaev.hobby.2.description':
+      'Güç antrenmanı günlük rutinimin düzenli bir parçası haline geldi.',
+    'member.islam-elmurzaev.hobby.3.title': 'Keşfetmek ve Haritalamak',
+    'member.islam-elmurzaev.hobby.3.description':
+      'Yeni yerler gezip Google Haritalar’a konum, bilgi ve detaylar eklemeyi seviyorum.',
+    'member.islam-elmurzaev.hobby.4.title': 'Düzenleme',
+    'member.islam-elmurzaev.hobby.4.description':
+      'Dosyaları, çalışma alanlarını ve fiziksel eşyaları düzenli hale getirmek.',
+
+    'project.noxciyn-zajnicuo.tagline':
+      'İki dilli okuyucu, sözlük ve itibar ağırlıklı oylama sunan topluluk destekli Çeçence edebiyat çeviri platformu.',
+    'project.nenanmott.tagline':
+      'Özel SRS, Kiril/Latin alfabe eşleştirme ve yapay sinir ağı TTS destekli çevrimdışı Çeçence öğrenme uygulaması.',
+    'project.roadcafe.tagline':
+      'Dinamik müşteri siparişleri, raycast mutfak etkileşimleri ve yükseltmeler sunan Godot yol kenarı kafe oyunu.',
+    'project.ikies-tr.tagline':
+      'Mühendislik stajı sırasında İkies Elektronik için geliştirilen duyarlı kurumsal web sitesi.',
+    'project.bulat-architect.tagline':
+      'Mimar Bulat Elmurzaev’in konut projelerini ve biyografisini sergileyen minimalist portföy sitesi.',
+  },
+};

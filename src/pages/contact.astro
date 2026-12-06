@@ -5,14 +5,20 @@ import { withBase } from '../lib/url';
 
 const audiences = [
   {
+    titleI18n: 'contact-aud-1-title',
+    bodyI18n: 'contact-aud-1-body',
     title: 'Event & Conference Organizers',
     body: 'Looking for indie game showcase booths, technical talks, or student/alumni project demos? We bring playable builds and practical engineering postmortems.',
   },
   {
+    titleI18n: 'contact-aud-2-title',
+    bodyI18n: 'contact-aud-2-body',
     title: 'External Collaborators',
     body: 'Audio designers, 2D/3D artists, writers, and specialist engineers—we regularly partner on member projects with transparent, named credit.',
   },
   {
+    titleI18n: 'contact-aud-3-title',
+    bodyI18n: 'contact-aud-3-body',
     title: 'Fellow Independent Builders',
     body: 'Shipping your own games, apps, or early-stage tools and want a low-ego guild to trade feedback and share momentum? Say hello.',
   },
@@ -23,20 +29,27 @@ const audiences = [
   title="Contact"
   description="Get in touch with Forgeline Collective for conference showcases, external collaborations, or joining the builder lab."
 >
-  <section class="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6">
-    <div class="max-w-2xl space-y-3">
-      <p class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6">
+    <div class="hero-stagger max-w-2xl space-y-3">
+      <p data-i18n="contact-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
         Connect
       </p>
-      <h1 class="text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+      <h1
+        style="--delay: 0ms"
+        data-i18n="contact-title"
+        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+      >
         Get in Touch
       </h1>
-      <p class="text-sm leading-relaxed text-[var(--text-muted)]">
-        Reach the collective via our shared inbox or connect with individual builders directly on
-        the{' '}
+      <p style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
+        <span data-i18n="contact-subtitle-prefix">
+          Reach the collective via our shared inbox or connect with individual builders directly on
+          the
+        </span>{' '}
         <a
           href={withBase('/members/')}
-          class="text-emerald-600 underline underline-offset-2 dark:text-emerald-400"
+          data-i18n="contact-subtitle-link"
+          class="text-[var(--accent)] underline underline-offset-2"
         >
           Members page
         </a>
@@ -45,15 +58,15 @@ const audiences = [
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
-      <div class="surface-card flex flex-col justify-between gap-5 rounded-2xl p-6">
+      <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+          <p data-i18n="contact-email-label" class="text-xs font-medium text-[var(--text-muted)]">
             Shared Collective Email
           </p>
           <p class="font-mono text-xl font-semibold text-[var(--text)] sm:text-2xl">
             {SITE.email}
           </p>
-          <p class="text-sm text-[var(--text-muted)]">
+          <p data-i18n="contact-email-desc" class="text-sm text-[var(--text-muted)]">
             Best for conference inquiries, press/showcase packs, and multi-member collaborations.
           </p>
         </div>
@@ -61,7 +74,8 @@ const audiences = [
         <div class="flex flex-wrap gap-3">
           <a
             href={`mailto:${SITE.email}`}
-            class="btn-press inline-flex items-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+            data-i18n="contact-send-email"
+            class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2 text-sm font-semibold"
           >
             Send Email ↗
           </a>
@@ -69,19 +83,20 @@ const audiences = [
             type="button"
             id="copy-email-btn"
             data-email={SITE.email}
-            class="btn-press inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+            data-i18n="contact-copy-email"
+            class="btn-press liquid-recess inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
           >
             Copy address
           </button>
         </div>
       </div>
 
-      <div class="surface-card flex flex-col justify-between gap-5 rounded-2xl p-6">
+      <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+          <p data-i18n="contact-socials-label" class="text-xs font-medium text-[var(--text-muted)]">
             Organization &amp; Socials
           </p>
-          <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          <p data-i18n="contact-socials-desc" class="text-sm leading-relaxed text-[var(--text-muted)]">
             Follow our launch announcements, devlogs, and shared open-source repositories.
           </p>
         </div>
@@ -93,7 +108,7 @@ const audiences = [
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-press flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+                class="btn-press liquid-recess flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
               >
                 <span>{social.label}</span>
                 <span class="font-mono text-xs text-[var(--text-muted)]">↗</span>
@@ -107,9 +122,9 @@ const audiences = [
     <div class="mt-10 grid gap-5 md:grid-cols-3">
       {
         audiences.map((item) => (
-          <div class="surface-card space-y-2 rounded-2xl p-5">
-            <h2 class="text-base font-semibold text-[var(--text)]">{item.title}</h2>
-            <p class="text-sm leading-relaxed text-[var(--text-muted)]">{item.body}</p>
+          <div class="liquid-glass space-y-2 rounded-3xl p-6">
+            <h2 data-i18n={item.titleI18n} class="text-base font-semibold text-[var(--text)]">{item.title}</h2>
+            <p data-i18n={item.bodyI18n} class="text-sm leading-relaxed text-[var(--text-muted)]">{item.body}</p>
           </div>
         ))
       }
@@ -124,9 +139,9 @@ const audiences = [
     if (!email) return;
     try {
       await navigator.clipboard.writeText(email);
-      emailBtn.textContent = 'Copied!';
+      emailBtn.textContent = 'Copied';
       setTimeout(() => {
-        emailBtn.textContent = 'Copy address';
+        emailBtn.textContent = emailBtn.dataset.i18nFallback ?? 'Copy address';
       }, 1800);
     } catch {
       emailBtn.textContent = 'Copy failed';

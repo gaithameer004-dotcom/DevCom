@@ -28,9 +28,9 @@ const relatedProjectTitle = data.relatedProject
 <article
   data-update-card
   data-type={data.type}
-  class="surface-card surface-card-interactive group overflow-hidden rounded-2xl"
+  class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl"
 >
-  <div class="grid md:grid-cols-[260px_1fr]">
+  <div class="grid md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
     {
       data.coverImage && (
         <a
@@ -42,16 +42,19 @@ const relatedProjectTitle = data.relatedProject
             alt={data.coverAlt ?? data.title}
             width={640}
             height={360}
-            class="aspect-video h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+            class="media-zoom aspect-video h-full w-full object-cover"
           />
         </a>
       )
     }
 
-    <div class="flex flex-col justify-between gap-3 p-5 sm:p-6">
+    <div class="flex min-w-0 flex-col justify-between gap-3 p-5 sm:p-6">
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
-          <span class="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]">
+          <span
+            data-i18n={`type-${data.type}`}
+            class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+          >
             {UPDATE_TYPE_LABELS[data.type]}
           </span>
           <time datetime={data.publishedAt.toISOString()} class="tabular-nums">
@@ -65,7 +68,7 @@ const relatedProjectTitle = data.relatedProject
                 <span>·</span>
                 <a
                   href={withBase(`/projects/${data.relatedProject.id}/`)}
-                  class="text-emerald-600 hover:underline dark:text-emerald-400"
+                  class="text-[var(--accent)] hover:underline"
                 >
                   {relatedProjectTitle}
                 </a>
@@ -77,7 +80,7 @@ const relatedProjectTitle = data.relatedProject
         <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
           <a
             href={withBase(`/updates/${id}/`)}
-            class="hover:text-emerald-600 dark:hover:text-emerald-400"
+            class="transition-colors duration-150 hover:text-[var(--accent)]"
           >
             {data.title}
           </a>
@@ -90,7 +93,8 @@ const relatedProjectTitle = data.relatedProject
         <span>By {authorNames}</span>
         <a
           href={withBase(`/updates/${id}/`)}
-          class="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+          data-i18n="updates-read"
+          class="btn-press font-mono font-medium text-[var(--accent)] hover:underline"
         >
           Read post →
         </a>
